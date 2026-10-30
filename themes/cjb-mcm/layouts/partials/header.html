@@ -1,0 +1,13 @@
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="site-header__name" href="{{ "/" | relURL }}">{{ site.Title }}</a>
+    <nav aria-label="Primary">
+      <ul class="nav">
+        {{- $path := .RelPermalink }}
+        {{- range site.Menus.main }}
+        <li><a href="{{ .URL | relURL }}"{{ if hasPrefix $path .URL }} aria-current="page"{{ end }}>{{ .Name }}</a></li>
+        {{- end }}
+      </ul>
+    </nav>
+  </div>
+</header>

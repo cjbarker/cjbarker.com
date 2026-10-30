@@ -1,0 +1,16 @@
+<footer class="site-footer">
+  <div class="wrap site-footer__inner">
+    <ul class="social" aria-label="Elsewhere">
+      {{- range site.Params.social }}
+      <li><a href="{{ .url }}" rel="me" aria-label="{{ .name }}" title="{{ .name }}">{{ partial "icon.html" .icon }}</a></li>
+      {{- end }}
+      {{- with site.Params.email }}
+      <li><a href="mailto:{{ . }}?subject=CJBarker.com" aria-label="Email" title="Email">{{ partial "icon.html" "email" }}</a></li>
+      {{- end }}
+      <li><a href="{{ "index.xml" | relURL }}" aria-label="RSS feed" title="RSS feed">{{ partial "icon.html" "rss" }}</a></li>
+    </ul>
+    <p class="site-footer__fine">
+      &copy; {{ now.Format "2006" }} CJ Barker. Opinions expressed here are my own and not those of my employer.
+    </p>
+  </div>
+</footer>

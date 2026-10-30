@@ -1,0 +1,18 @@
+{{- /* Thumbnail from a page-bundle image. Links to the full-size original; the lightbox script opens the 1600px version instead. */ -}}
+{{- $src := .Get "src" -}}
+{{- $alt := .Get "alt" -}}
+{{- $orig := .Page.Resources.Get $src -}}
+{{- if not $orig }}{{ errorf "photo shortcode: %q not found in page bundle %s" $src .Page.File.Path }}{{ end -}}
+{{- $img := $orig.Filter images.AutoOrient -}}
+{{- $small := $img.Resize "480x webp q75" -}}
+{{- $large := $img.Resize "960x webp q75" -}}
+{{- $view := $img -}}
+{{- if or (gt $img.Width 1600) (gt $img.Height 1600) }}{{ $view = $img.Fit "1600x1600 webp q82" }}{{ end -}}
+<a class="gallery__item" href="{{ $orig.RelPermalink }}"
+   data-lightbox="{{ $view.RelPermalink }}" data-width="{{ $view.Width }}" data-height="{{ $view.Height }}">
+  <img src="{{ $large.RelPermalink }}"
+       srcset="{{ $small.RelPermalink }} 480w, {{ $large.RelPermalink }} 960w"
+       sizes="(min-width: 72rem) 18rem, (min-width: 48rem) 33vw, 100vw"
+       width="{{ $large.Width }}" height="{{ $large.Height }}"
+       alt="{{ $alt }}" loading="lazy" decoding="async">
+</a>

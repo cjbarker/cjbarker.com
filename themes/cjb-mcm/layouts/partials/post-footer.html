@@ -1,0 +1,15 @@
+<aside class="post-footer">
+  <ul class="social post-footer__share" aria-label="Share this post">
+    <li><a href="https://twitter.com/intent/tweet?text={{ .Title | urlquery }}&amp;url={{ .Permalink | urlquery }}" target="_blank" rel="noopener" aria-label="Share on Twitter" title="Share on Twitter">{{ partial "icon.html" "twitter" }}</a></li>
+    <li><a href="https://www.linkedin.com/shareArticle?mini=true&amp;url={{ .Permalink | urlquery }}" target="_blank" rel="noopener" aria-label="Share on LinkedIn" title="Share on LinkedIn">{{ partial "icon.html" "linkedin" }}</a></li>
+    <li><a href="mailto:?subject={{ .Title | urlquery }}&amp;body={{ .Permalink | urlquery }}" aria-label="Share by email" title="Share by email">{{ partial "icon.html" "email" }}</a></li>
+    <li><a href="{{ "blog/index.xml" | relURL }}" aria-label="Writing RSS feed" title="Writing RSS feed">{{ partial "icon.html" "rss" }}</a></li>
+  </ul>
+  <a class="post-footer__author" href="{{ "about/" | relURL }}">
+    <img src="{{ "cj.png" | relURL }}" alt="" width="64" height="64" loading="lazy">
+    <span>
+      <strong>CJ Barker</strong>
+      <span>Husband, father, technologist, drummer, and fan of photography.</span>
+    </span>
+  </a>
+</aside>

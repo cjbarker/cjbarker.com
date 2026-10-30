@@ -1,27 +1,75 @@
 baseURL = "https://cjbarker.com"
 languageCode = "en-us"
 title = "CJ Barker"
-theme = "cjb"
+theme = "cjb-mcm"
 
 DefaultContentLanguage = "en"
 timeZone = "America/Tijuana"
-googleAnalytics = "UA-121284024-1"
 enableRobotsTXT = true
-pygmentsUseClassic=true
 
 [markup]
   defaultMarkdownHandler = "goldmark"
   [markup.goldmark]
     [markup.goldmark.renderer]
       unsafe = true
+  [markup.highlight]
+    noClasses = true
+    style = "gruvbox-light"
+
+[menus]
+  [[menus.main]]
+    name = "About"
+    url = "/about/"
+    weight = 10
+  [[menus.main]]
+    name = "Tech"
+    url = "/tech/"
+    weight = 20
+  [[menus.main]]
+    name = "Music"
+    url = "/music/"
+    weight = 30
+  [[menus.main]]
+    name = "Photography"
+    url = "/photography/"
+    weight = 40
+  [[menus.main]]
+    name = "Writing"
+    url = "/blog/"
+    weight = 50
 
 [params]
-  favicon = ""
-  description = "The last theme you'll ever need. Maybe."
-  soundcloud = "https://soundcloud.com/cjbarkbark"
-  twitter = "https://twitter.com/cjbarkbark"
-  instagram = "https://www.instagram.com/1.21.gigawatts/"
-  gitlab = "https://gitlab.com/cjbarker"
-  github = "https://github.com/cjbarker"
-  linkedin = "https://www.linkedin.com/in/cjbarkbark"
+  description = "CJ Barker - Father, Husband, Software Craftsman, InfoSec Enthusiast, Drummer and a gorilla in a man suit trying to make his way in life."
+  author = "CJ Barker"
+  ogImage = "/cj.png"
+  twitterHandle = "@cjbarkbark"
   email = "info@cjbarker.com"
+
+  # Umami Cloud analytics. Set websiteId to enable; the script only loads in production builds.
+  [params.umami]
+    websiteId = "c70e9dea-7027-4742-80fa-14ffb68751a1"
+
+  [[params.social]]
+    name = "LinkedIn"
+    icon = "linkedin"
+    url = "https://www.linkedin.com/in/cjbarkbark"
+  [[params.social]]
+    name = "GitHub"
+    icon = "github"
+    url = "https://github.com/cjbarker"
+  [[params.social]]
+    name = "GitLab"
+    icon = "gitlab"
+    url = "https://gitlab.com/cjbarker"
+  [[params.social]]
+    name = "SoundCloud"
+    icon = "soundcloud"
+    url = "https://soundcloud.com/cjbarkbark"
+  [[params.social]]
+    name = "Instagram"
+    icon = "instagram"
+    url = "https://www.instagram.com/1.21.gigawatts/"
+  [[params.social]]
+    name = "X / Twitter"
+    icon = "twitter"
+    url = "https://twitter.com/cjbarkbark"

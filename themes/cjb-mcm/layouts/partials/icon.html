@@ -1,0 +1,4 @@
+{{- /* Inline SVG icon from data/icons.json (Font Awesome 4 glyphs, y-up font coordinates). Usage: partial "icon.html" "github" */ -}}
+{{- with index site.Data.icons . -}}
+<svg class="icon" viewBox="0 -256 {{ .w }} 1792" width="1em" height="1em" aria-hidden="true" focusable="false"><path transform="matrix(1 0 0 -1 0 1280)" d="{{ .d }}"/></svg>
+{{- end -}}

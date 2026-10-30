@@ -1,0 +1,25 @@
+{{ define "body-class" }}page page--single{{ end }}
+
+{{ define "main" }}
+{{- $isPost := eq .Section "blog" }}
+<article class="wrap article">
+  <header class="article__header">
+    {{- if $isPost }}
+    <p class="eyebrow"><a href="{{ "blog/" | relURL }}">Writing</a></p>
+    {{- end }}
+    <h1>{{ .Title }}</h1>
+    {{- with .Description }}<p class="article__dek">{{ . }}</p>{{ end }}
+    {{- if $isPost }}
+    <p class="article__meta"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2, 2006" }}</time> &middot; {{ .ReadingTime }} min read</p>
+    {{- end }}
+  </header>
+
+  <div class="prose">
+    {{ .Content }}
+  </div>
+
+  {{- if $isPost }}
+  {{ partial "post-footer.html" . }}
+  {{- end }}
+</article>
+{{ end }}

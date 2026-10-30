@@ -1,0 +1,10 @@
+name = "cjb-mcm"
+license = "MIT"
+description = "Mid-century modern studio theme for cjbarker.com"
+homepage = "https://cjbarker.com/"
+tags = ["blog", "personal"]
+min_version = "0.120.0"
+
+[author]
+  name = "CJ Barker"
+  homepage = "https://cjbarker.com"

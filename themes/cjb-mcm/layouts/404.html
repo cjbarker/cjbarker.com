@@ -1,0 +1,12 @@
+{{ define "body-class" }}page page--404{{ end }}
+
+{{ define "main" }}
+<section class="wrap article not-found">
+  <header class="article__header">
+    <p class="eyebrow">404</p>
+    <h1>This is not the page you're looking for.</h1>
+    <p class="article__dek">Perhaps you still haven't found what you're looking for.</p>
+  </header>
+  <p><a class="button" href="{{ "/" | relURL }}">Back to the studio</a></p>
+</section>
+{{ end }}

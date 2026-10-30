@@ -1,0 +1,208 @@
+<svg class="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration of a sunlit mid-century studio: a drum kit on a mustard rug, a walnut desk with a computer, a credenza with a record player, a bookshelf, and framed prints on the wall." xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#EAD5AC"/>
+      <stop offset="1" stop-color="#F4E8CC"/>
+    </linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F6C66B"/>
+      <stop offset="1" stop-color="#E98A3F"/>
+    </linearGradient>
+    <radialGradient id="lampglow">
+      <stop offset="0" stop-color="#FFE7A8" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#FFE7A8" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/>
+      <feColorMatrix values="0 0 0 0 .2  0 0 0 0 .13  0 0 0 0 .1  0 0 0 .5 0"/>
+    </filter>
+  </defs>
+
+  <g id="room-bg">
+    <rect width="1600" height="650" fill="url(#wall)"/>
+    <g id="window">
+      <rect x="620" y="90" width="360" height="340" fill="url(#sky)"/>
+      <circle cx="800" cy="330" r="60" fill="#FBE3A1"/>
+      <path d="M620 430 L620 360 Q700 320 780 360 T980 350 L980 430 Z" fill="#7A7F3A"/>
+      <path d="M620 430 L620 395 Q740 370 860 400 T980 390 L980 430 Z" fill="#5E6330"/>
+      <g fill="none" stroke="#A0643C" stroke-width="10">
+        <rect x="620" y="90" width="360" height="340"/>
+        <line x1="800" y1="90" x2="800" y2="430"/>
+        <line x1="620" y1="260" x2="980" y2="260"/>
+      </g>
+    </g>
+    <rect y="650" width="1600" height="250" fill="#7A4B30"/>
+    <g stroke="#6A3F28" stroke-width="3">
+      <line x1="0" y1="705" x2="1600" y2="705"/>
+      <line x1="0" y1="770" x2="1600" y2="770"/>
+      <line x1="0" y1="845" x2="1600" y2="845"/>
+    </g>
+    <rect y="638" width="1600" height="14" fill="#5B3A29"/>
+    <polygon points="620,430 980,430 1180,900 420,900" fill="#FFE9B0" opacity=".18"/>
+  </g>
+
+  <g id="shelf">
+    <rect x="50" y="220" width="200" height="420" fill="#A0643C"/>
+    <rect x="62" y="232" width="176" height="396" fill="#5B3A29"/>
+    <g fill="#A0643C">
+      <rect x="50" y="320" width="200" height="10"/>
+      <rect x="50" y="420" width="200" height="10"/>
+      <rect x="50" y="520" width="200" height="10"/>
+    </g>
+    <g>
+      <rect x="72" y="250" width="18" height="70" fill="#D2632B"/>
+      <rect x="92" y="262" width="14" height="58" fill="#E1A730"/>
+      <rect x="108" y="244" width="20" height="76" fill="#2F7F7A"/>
+      <rect x="130" y="258" width="12" height="62" fill="#F4E8CC"/>
+      <rect x="168" y="290" width="54" height="30" rx="4" fill="#7A7F3A"/>
+      <rect x="74" y="356" width="16" height="64" fill="#7A7F3A"/>
+      <rect x="92" y="346" width="22" height="74" fill="#F4E8CC"/>
+      <rect x="116" y="360" width="14" height="60" fill="#D2632B"/>
+      <rect x="150" y="350" width="18" height="70" fill="#E1A730"/>
+      <rect x="170" y="362" width="16" height="58" fill="#2F7F7A"/>
+      <circle cx="210" cy="400" r="18" fill="#D2632B"/>
+      <rect x="72" y="452" width="20" height="68" fill="#2F7F7A"/>
+      <rect x="94" y="462" width="14" height="58" fill="#E1A730"/>
+      <rect x="140" y="448" width="22" height="72" fill="#F4E8CC"/>
+      <rect x="164" y="458" width="16" height="62" fill="#D2632B"/>
+      <rect x="182" y="466" width="12" height="54" fill="#7A7F3A"/>
+      <rect x="80" y="575" width="140" height="45" fill="#3B2A20"/>
+      <rect x="86" y="581" width="40" height="33" fill="#E1A730"/>
+    </g>
+    <g fill="#7A7F3A">
+      <rect x="120" y="196" width="40" height="24" fill="#D2632B"/>
+      <ellipse cx="128" cy="180" rx="10" ry="22" transform="rotate(-25 128 180)"/>
+      <ellipse cx="146" cy="174" rx="9" ry="24"/>
+      <ellipse cx="160" cy="184" rx="10" ry="20" transform="rotate(30 160 184)"/>
+    </g>
+  </g>
+
+  <g id="credenza">
+    <rect x="290" y="540" width="300" height="80" rx="4" fill="#A0643C"/>
+    <g fill="#8A532F">
+      <rect x="302" y="552" width="88" height="56"/>
+      <rect x="396" y="552" width="88" height="56"/>
+      <rect x="490" y="552" width="88" height="56"/>
+    </g>
+    <g stroke="#3B2A20" stroke-width="5">
+      <line x1="310" y1="620" x2="304" y2="650"/>
+      <line x1="570" y1="620" x2="576" y2="650"/>
+    </g>
+    <g>
+      <path d="M538 540 L532 500 Q545 490 558 500 L552 540 Z" fill="#2F7F7A"/>
+      <g stroke="#7A7F3A" stroke-width="3" fill="none">
+        <path d="M545 495 Q540 460 528 445"/>
+        <path d="M545 495 Q552 455 566 440"/>
+      </g>
+    </g>
+  </g>
+
+  <g id="record-player">
+    <rect x="316" y="512" width="160" height="28" rx="4" fill="#5B3A29"/>
+    <ellipse cx="380" cy="512" rx="50" ry="8" fill="#2A211C"/>
+    <ellipse cx="380" cy="512" rx="12" ry="3" fill="#D2632B"/>
+    <path d="M455 506 L455 500 L418 514" stroke="#C9C1B0" stroke-width="3" fill="none"/>
+  </g>
+
+  <g id="prints">
+    <g stroke="#5B3A29" stroke-width="8">
+      <rect x="1060" y="140" width="110" height="140" fill="#F4E8CC"/>
+      <rect x="1190" y="120" width="140" height="180" fill="#F4E8CC"/>
+      <rect x="1350" y="150" width="110" height="120" fill="#F4E8CC"/>
+    </g>
+    <rect x="1074" y="154" width="82" height="112" fill="#E1A730"/>
+    <circle cx="1115" cy="200" r="22" fill="#D2632B"/>
+    <path d="M1074 266 L1074 236 Q1115 214 1156 236 L1156 266 Z" fill="#7A7F3A"/>
+    <rect x="1204" y="134" width="112" height="152" fill="#2F7F7A"/>
+    <circle cx="1260" cy="190" r="26" fill="#F4E8CC"/>
+    <path d="M1204 286 L1204 240 Q1260 222 1316 240 L1316 286 Z" fill="#245F5B"/>
+    <rect x="1364" y="164" width="82" height="92" fill="#F4E8CC"/>
+    <polygon points="1364,256 1396,196 1420,236 1430,220 1446,256" fill="#D2632B"/>
+  </g>
+
+  <g id="drums">
+    <ellipse cx="830" cy="795" rx="270" ry="58" fill="#E1A730"/>
+    <ellipse cx="830" cy="795" rx="230" ry="44" fill="none" stroke="#D2632B" stroke-width="4"/>
+    <g stroke="#3B2A20" stroke-width="4" fill="none">
+      <line x1="660" y1="628" x2="660" y2="790"/>
+      <line x1="660" y1="790" x2="640" y2="805"/>
+      <line x1="660" y1="790" x2="680" y2="805"/>
+      <line x1="760" y1="570" x2="720" y2="790"/>
+      <line x1="955" y1="595" x2="1010" y2="790"/>
+      <line x1="725" y1="705" x2="725" y2="790"/>
+      <line x1="945" y1="760" x2="940" y2="800"/>
+      <line x1="990" y1="760" x2="995" y2="800"/>
+    </g>
+    <ellipse cx="660" cy="624" rx="42" ry="6" fill="#D9A93B"/>
+    <ellipse cx="660" cy="632" rx="42" ry="6" fill="#C6952E"/>
+    <ellipse cx="755" cy="565" rx="50" ry="8" fill="#D9A93B" transform="rotate(-8 755 565)"/>
+    <ellipse cx="960" cy="590" rx="56" ry="8" fill="#D9A93B" transform="rotate(6 960 590)"/>
+    <rect x="690" y="682" width="70" height="26" rx="3" fill="#D2632B"/>
+    <ellipse cx="725" cy="682" rx="35" ry="7" fill="#F4E8CC"/>
+    <rect x="930" y="680" width="72" height="82" rx="3" fill="#D2632B"/>
+    <ellipse cx="966" cy="680" rx="36" ry="8" fill="#F4E8CC"/>
+    <rect x="800" y="612" width="62" height="42" rx="3" fill="#D2632B"/>
+    <ellipse cx="831" cy="612" rx="31" ry="7" fill="#F4E8CC"/>
+    <circle cx="830" cy="722" r="74" fill="#D2632B"/>
+    <circle cx="830" cy="722" r="62" fill="#F4E8CC"/>
+    <circle cx="830" cy="722" r="22" fill="#2F7F7A"/>
+    <text x="830" y="728" text-anchor="middle" font-family="Jost, sans-serif" font-size="16" font-weight="600" fill="#F4E8CC">CJB</text>
+  </g>
+
+  <g id="desk">
+    <ellipse cx="1330" cy="385" rx="200" ry="120" fill="url(#lampglow)"/>
+    <g stroke="#3B2A20" stroke-width="4" fill="none">
+      <path d="M1100 606 L1094 770 M1124 606 L1094 770"/>
+      <path d="M1440 606 L1446 770 M1416 606 L1446 770"/>
+    </g>
+    <rect x="1340" y="604" width="118" height="46" rx="3" fill="#A0643C"/>
+    <rect x="1392" y="622" width="14" height="4" rx="2" fill="#3B2A20"/>
+    <rect x="1080" y="588" width="388" height="18" rx="4" fill="#5B3A29"/>
+    <ellipse cx="1250" cy="588" rx="42" ry="4" fill="#3B2A20"/>
+    <rect x="1244" y="540" width="12" height="48" fill="#3B2A20"/>
+    <rect x="1150" y="420" width="200" height="126" rx="6" fill="#2A211C"/>
+    <rect x="1158" y="428" width="184" height="110" rx="2" fill="#2F7F7A"/>
+    <g fill="#F4E8CC" opacity=".75">
+      <rect x="1172" y="444" width="70" height="6" rx="3"/>
+      <rect x="1184" y="460" width="100" height="6" rx="3"/>
+      <rect x="1184" y="476" width="54" height="6" rx="3" fill="#E1A730"/>
+      <rect x="1172" y="492" width="86" height="6" rx="3"/>
+      <rect x="1172" y="508" width="40" height="6" rx="3"/>
+    </g>
+    <rect x="1200" y="580" width="104" height="8" rx="2" fill="#E9DFC9"/>
+    <g stroke="#B8A88A" stroke-width="6" fill="none">
+      <path d="M1525 770 Q1545 300 1330 330"/>
+    </g>
+    <ellipse cx="1525" cy="772" rx="38" ry="8" fill="#3B2A20"/>
+    <path d="M1288 362 Q1330 298 1372 362 Z" fill="#E1A730"/>
+    <g>
+      <path d="M1180 668 Q1176 630 1210 626 L1290 626 Q1320 630 1316 668 Q1250 690 1180 668 Z" fill="#D2632B"/>
+      <path d="M1186 670 Q1250 694 1310 670 L1306 690 Q1250 712 1190 690 Z" fill="#B9521F"/>
+      <g stroke="#3B2A20" stroke-width="4">
+        <line x1="1210" y1="696" x2="1196" y2="780"/>
+        <line x1="1290" y1="696" x2="1304" y2="780"/>
+        <line x1="1250" y1="704" x2="1250" y2="786"/>
+      </g>
+    </g>
+  </g>
+
+  <g id="family-photo">
+    <rect x="1098" y="544" width="38" height="44" rx="2" fill="#D2632B"/>
+    <rect x="1104" y="550" width="26" height="32" fill="#F4E8CC"/>
+    <circle cx="1112" cy="562" r="4" fill="#7A7F3A"/>
+    <circle cx="1122" cy="560" r="5" fill="#2F7F7A"/>
+    <path d="M1106 582 Q1117 566 1128 582 Z" fill="#E1A730"/>
+  </g>
+
+  <g id="foreground">
+    <path d="M40 806 L130 806 L120 890 L50 890 Z" fill="#D2632B"/>
+    <g fill="#5E6330">
+      <ellipse cx="62" cy="740" rx="18" ry="64" transform="rotate(-24 62 740)"/>
+      <ellipse cx="88" cy="720" rx="17" ry="80"/>
+      <ellipse cx="114" cy="744" rx="18" ry="62" transform="rotate(26 114 744)"/>
+    </g>
+    <ellipse cx="74" cy="760" rx="12" ry="46" fill="#7A7F3A" transform="rotate(-8 74 760)"/>
+  </g>
+
+  <rect width="1600" height="900" filter="url(#grain)" opacity=".35"/>
+</svg>

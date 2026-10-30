@@ -1,0 +1,47 @@
+{{ define "body-class" }}page page--home{{ end }}
+
+{{ define "main" }}
+<section class="hero">
+  <div class="hero__art">
+    {{ partial "scene-still.html" . }}
+  </div>
+  <div class="wrap hero__text">
+    <h1 class="hero__title">{{ site.Title }}</h1>
+    {{- with .Params.tagline }}<p class="hero__tagline">{{ . }}</p>{{ end }}
+  </div>
+</section>
+
+<section class="wrap intro prose">
+  {{ .Content }}
+  <p><a href="{{ "about/" | relURL }}">More about me &rarr;</a></p>
+</section>
+
+<section class="wrap cards" aria-label="Sections">
+  {{- range $card := .Params.cards }}
+  <a class="card card--{{ .motif }}" href="{{ .url | relURL }}">
+    <span class="card__media">
+    {{- with .image }}
+      {{- $img := resources.Get . }}
+      {{- $sm := $img.Fill "400x250 Center webp q80" }}
+      {{- $lg := $img.Fill "720x450 Center webp q80" }}
+      <img src="{{ $lg.RelPermalink }}" srcset="{{ $sm.RelPermalink }} 400w, {{ $lg.RelPermalink }} 720w"
+           sizes="(min-width: 72rem) 17rem, (min-width: 40rem) 45vw, 100vw"
+           width="{{ $lg.Width }}" height="{{ $lg.Height }}" alt="{{ $card.alt }}" loading="lazy" decoding="async">
+    {{- end }}
+    </span>
+    <h2 class="card__title">{{ .title }}</h2>
+    <p class="card__text">{{ .text }}</p>
+  </a>
+  {{- end }}
+</section>
+
+<section class="wrap latest">
+  <h2 class="section-title">Latest writing</h2>
+  <ul class="post-list">
+    {{- range first 3 (where site.RegularPages "Section" "blog") }}
+    {{ partial "post-item.html" . }}
+    {{- end }}
+  </ul>
+  <p><a href="{{ "blog/" | relURL }}">All posts &rarr;</a></p>
+</section>
+{{ end }}

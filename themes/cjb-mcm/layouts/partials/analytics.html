@@ -1,0 +1,6 @@
+{{- /* Umami Cloud. Only rendered for production builds with a website ID set. */ -}}
+{{- with site.Params.umami.websiteId -}}
+{{- if hugo.IsProduction }}
+<script defer src="{{ site.Params.umami.scriptUrl | default "https://cloud.umami.is/script.js" }}" data-website-id="{{ . }}"></script>
+{{- end }}
+{{- end -}}
