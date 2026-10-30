@@ -6,3 +6,4 @@ photo-grid/
 .hugo_build.lock
 resources/_gen/
 design/art/source/
+__pycache__/

@@ -10,10 +10,10 @@ illustrated art, split it into parallax layers, and hand it to the site.
 |---|---|---|
 | 1. Generate the full day scene from the layout guide | CJ, Gemini | `day.png` |
 | 2. Generate the empty room ("clean plate") from `day.png` | CJ, Gemini edit | `day-plate.png` |
-| 3. Paint the color-keyed mask over `day.png` | CJ, Photopea/Photoshop | `mask.png` |
-| 4. Split into layers | `tools/art/split_layers.py` | `themes/cjb-mcm/assets/scene/art/day/` |
+| 3. Build the mask and split into layers: `tools/art/make_layers.sh day` | script | `themes/cjb-mcm/assets/scene/art/day/` |
+| 4. Check `day-mask-preview.jpg`; adjust only if something is off | CJ (or Claude) | |
 | 5. Integrate: swap layers into the scene, re-measure hotspots, drum pads and guitar strings (`guitar` in `scene.json`), hero still, OG image | Claude | site changes |
-| 6. Later: night version from the final `day.png` (same mask) | CJ, Gemini edit | `night.png`, `night-plate.png` |
+| 6. Later: night version from the final `day.png`: `tools/art/make_layers.sh night` | CJ, Gemini edit + script | `themes/cjb-mcm/assets/scene/art/night/` |
 
 Put source files in `design/art/source/` (git-ignored; they are large). Keep every image
 **16:9** and at the highest resolution Gemini offers; the script crops/scales to 3840x2160.
@@ -21,7 +21,7 @@ Put source files in `design/art/source/` (git-ignored; they are large). Keep eve
 Reference files in `design/art/`:
 - `layout-guide.png` is the composition to upload to Gemini.
 - `layout-guide-labeled.png` is the same with layer names and boxes.
-- `mask-template.png` shows what a finished mask looks like (key colors on black).
+- `mask-template.png` is the default label map the mask script uses to tell objects apart (key colors on black).
 
 ## Style guide
 
@@ -100,13 +100,61 @@ Iterating:
 Check that the window, wall and floor line up with `day.png` (toggle between them). Small
 differences are fine; the layers cover them.
 
-## Step 3: Mask (Photopea or Photoshop)
+## Step 3: Build the mask and layers (scripted)
 
-1. Open `day.png`. Add a new layer filled with **black** above it, set to ~50% opacity so you can see the art.
-2. With a **hard brush or pencil, anti-aliasing off**, paint over each object in its key color.
-   Cover the whole object, including legs, stands and cords, and its contact shadow if you want the
-   shadow to move with it. Paint **back to front** (the order below) so front objects win where they overlap.
-3. Set the mask layer to 100% opacity, hide `day.png`, export the mask layer as `mask.png`.
+Save `day.png` and `day-plate.png` in `design/art/source/`, then run:
+
+```bash
+tools/art/make_layers.sh day
+```
+
+It does two things:
+1. **`auto_mask.py`** finds the objects by comparing `day.png` with the empty room (wherever they
+   differ is an object, including its contact shadow), cleans up speckles, fills holes inside
+   objects, and decides which layer each object belongs to using the layout. Gemini keeps objects
+   near their spots in `layout-guide.png`, and each layer may only claim pixels near its spot. It
+   writes `day-mask.png` plus **`day-mask-preview.jpg`** (each layer tinted over the art).
+2. **`split_layers.py`** cuts `day.png` into one transparent PNG per layer, uses the plate as
+   `room-bg`, and writes `layers.json` (layer boxes in scene units, used to re-measure the hotspots).
+
+Both print a per-layer report and flag layers that look much smaller or larger than expected.
+
+## Step 4: Check the preview
+
+Open `design/art/source/day-mask-preview.jpg`. Every object should be fully tinted in one color,
+the walls, window and floor untinted. If something is off:
+
+| Symptom | Fix |
+|---|---|
+| Patches of wall/floor/window tinted | The plate's colors drifted from `day.png`. Raise the threshold: `tools/art/make_layers.sh day --remask --threshold 40` |
+| Parts of an object missing (often where it matches the wall color) | Lower it: `--threshold 20`. Or use a Gemini label map (below). |
+| Part of one object tinted as its neighbor | Gemini moved it far from the layout. Use a Gemini label map (below), or widen the zones: `--margin 0.06`. |
+| A small stray bit | Usually invisible once layered. Ignore it, or touch up `day-mask.png` by hand in any editor (key colors below) and rerun without `--remask`. |
+
+### Optional: Gemini label map
+
+For a tighter fit than the placeholder layout, have Gemini trace the actual art:
+
+> Edit this image: replace every object with a flat, solid color silhouette of exactly its shape, on a
+> pure black background (#000000), no shading, no outlines, no texture, sharp edges. Use exactly these
+> colors: bookshelf (with its plant) #FF0000; guitar #FFFF00; credenza and vase #00FF00; record player
+> #0000FF; the three framed prints #FF00FF; drum kit with stands and the rug #00FFFF; desk, monitor,
+> chair and floor lamp #FF8000; family photo frame #8000FF; dog and dog bed #00FF80; potted plant
+> bottom-left #FF0080. Walls, window and floor become black.
+
+Save it as `design/art/source/day-labels.png`, then:
+
+```bash
+python3 tools/art/auto_mask.py --master design/art/source/day.png \
+  --plate design/art/source/day-plate.png --labels design/art/source/day-labels.png \
+  --out design/art/source/day-mask.png --preview design/art/source/day-mask-preview.jpg
+tools/art/make_layers.sh day     # reuses the new mask
+```
+
+The script still takes edges from the day/plate difference; the label map only decides which
+object is which, so rough edges in Gemini's silhouettes are fine.
+
+### Key colors
 
 | Layer | Key color | Includes |
 |---|---|---|
@@ -121,20 +169,6 @@ differences are fine; the layers cover them.
 | `dog` | `#00FF80` | dog and bed |
 | `foreground` | `#FF0080` | potted plant, bottom left |
 
-## Step 4: Split
-
-```bash
-python3 tools/art/split_layers.py \
-  --master design/art/source/day.png \
-  --plate design/art/source/day-plate.png \
-  --mask design/art/source/mask.png \
-  --out themes/cjb-mcm/assets/scene/art/day
-```
-
-It prints each layer's size and position, warns about missing layers or wrongly colored mask areas,
-and writes `layers.json` (layer boxes in scene units), which is used to re-measure the hotspots.
-Options: `--feather 1.5` (edge softness in px) and `--tolerance 60` (mask color matching).
-
 ## Step 6 (later): Night version
 
 Generate from the **final** `day.png` so the geometry matches and the same `mask.png` works:
@@ -145,6 +179,6 @@ Generate from the **final** `day.png` so the geometry matches and the same `mask
 > second warm glow from the record player area; the rest of the room in soft blue shadow. Same
 > mid-century illustration style and grain.
 
-Then make `night-plate.png` with the Step 2 prompt applied to `night.png`, and split into
-`themes/cjb-mcm/assets/scene/art/night` with the same mask. The site will switch to night based on the
+Then make `night-plate.png` with the Step 2 prompt applied to `night.png`, and run
+`tools/art/make_layers.sh night`. It reuses `day-mask.png`, so day and night layers line up exactly. The site will switch to night based on the
 visitor's local time (stretch goal in the design doc).

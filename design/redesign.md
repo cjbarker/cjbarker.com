@@ -64,7 +64,7 @@ A **golden-hour mid-century modern studio / rehearsal room**. Each object in the
 
 ### 4.5 Art pipeline
 1. **Phase A:** placeholder geometric SVG art that follows the spec, so the build is never blocked on art.
-2. **Phase B (Gemini):** generate the **whole room as one image** from `design/art/layout-guide.png` (consistent light, perspective and grain), then a Gemini edit of it with every object removed (the "clean plate"). A color-keyed mask painted over the master is split by `tools/art/split_layers.py` into one transparent layer per object plus the plate. This replaces the earlier plan of generating each object separately.
+2. **Phase B (Gemini):** generate the **whole room as one image** from `design/art/layout-guide.png` (consistent light, perspective and grain), then a Gemini edit of it with every object removed (the "clean plate"). A color-keyed mask is built automatically by `tools/art/auto_mask.py` (objects = where the master differs from the plate; layer = nearest object region in the layout, or in an optional Gemini label map) and `tools/art/split_layers.py` cuts one transparent layer per object plus the plate. `tools/art/make_layers.sh day|night` runs both; no hand-painted mask needed. This replaces the earlier plan of generating each object separately.
 3. **Night version (later):** a Gemini edit of the final day master, so the same mask splits it.
 4. Prompts, palette, mask key colors and commands: `design/art-prompts.md`.
 
