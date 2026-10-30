@@ -1,0 +1,17 @@
+<section class="wrap article">
+  <header class="article__header">
+    <h1>{{ .Title }}</h1>
+    {{- with .Description }}<p class="article__dek">{{ . }}</p>{{ end }}
+  </header>
+
+  {{- with .Content }}<div class="prose">{{ . }}</div>{{ end }}
+
+  {{- range .Pages.GroupByDate "2006" }}
+  <h2 class="year">{{ .Key }}</h2>
+  <ul class="post-list">
+    {{- range .Pages }}
+    {{ partial "post-item.html" . }}
+    {{- end }}
+  </ul>
+  {{- end }}
+</section>

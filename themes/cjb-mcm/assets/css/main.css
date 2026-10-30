@@ -171,6 +171,41 @@ hr {
   border-bottom-color: var(--orange);
 }
 
+/* Display mode toggle (Hi-Fi / Static / Auto). Needs JS, so hidden without it. */
+.mode-toggle {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--walnut) 10%, transparent);
+  font: 500 .75rem/1 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+html:not(.js) .mode-toggle { display: none; }
+.mode-toggle button,
+.sound-toggle {
+  padding: .45rem .7rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+.mode-toggle button:hover { color: var(--ink); }
+html[data-mode-pref="hifi"] [data-mode-set="hifi"],
+html[data-mode-pref="static"] [data-mode-set="static"],
+html[data-mode-pref="auto"] [data-mode-set="auto"] {
+  background: var(--ink);
+  color: var(--cream);
+}
+
+/* Hi-fi: keep the page hidden until the scene is ready (mode-boot falls back to static after 5s). */
+html[data-mode="hifi"] { background: var(--sand); }
+html[data-mode="hifi"]:not(.scene-ready) body { visibility: hidden; }
+
 /* Footer */
 
 .site-footer {

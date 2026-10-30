@@ -3,7 +3,7 @@
 {{ define "main" }}
 <section class="hero">
   <div class="hero__art">
-    {{ partial "scene-still.html" . }}
+    {{ (resources.Get "scene/scene.svg").Content | safeHTML }}
   </div>
   <div class="wrap hero__text">
     <h1 class="hero__title">{{ site.Title }}</h1>

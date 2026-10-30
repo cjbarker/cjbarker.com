@@ -16,6 +16,20 @@ enableRobotsTXT = true
     noClasses = true
     style = "gruvbox-light"
 
+# Hi-fi scene: every page and section also renders a bare content fragment
+# (e.g. /music/panel.html) that the scene loads into its side panel.
+[outputFormats.panel]
+  mediaType = "text/html"
+  baseName = "panel"
+  isHTML = true
+  notAlternative = true
+  permalinkable = false
+
+[outputs]
+  home = ["html", "rss"]
+  section = ["html", "rss", "panel"]
+  page = ["html", "panel"]
+
 [menus]
   [[menus.main]]
     name = "About"

@@ -1,0 +1,7 @@
+Drum one-shots derived from "Big Rusty Drums" by Karoryfer Samples
+https://github.com/sfzinstruments/karoryfer.big-rusty-drums
+License: CC0 1.0 Universal (public domain dedication)
+
+Processing: close + overhead mics mixed to mono, trimmed with a fade-out,
+level-balanced, encoded as 96 kbps MP3. Replace any file with your own
+recording of the same name (kick, snare, tom, floortom, hihat, crash, ride).

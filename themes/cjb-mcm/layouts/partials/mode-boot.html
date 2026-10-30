@@ -1,0 +1,51 @@
+{{- /*
+  Decides hi-fi (interactive scene) vs static before first paint.
+  Preference: ?hifi / ?static URL override, else localStorage "cjb-mode" (hifi | static | auto), else auto.
+  AUTO picks static for reduced motion, narrow or touch screens, Save-Data and slow connections.
+  Scene CSS/JS are only fetched in hi-fi; if they don't come up within 5s the page falls back to static.
+*/ -}}
+{{- $scene := resources.Get "scene/scene.svg" | fingerprint -}}
+{{- /* Drum samples are optional: only point the kit at them if static/audio/drums/kick.mp3 exists, else it synthesizes hits. */ -}}
+{{- $samples := cond (fileExists "static/audio/drums/kick.mp3") ("audio/drums/" | relURL) "" -}}
+{{- $jsOpts := dict "minify" true "target" "es2020" "params" (dict "scene" site.Data.scene "svgUrl" $scene.RelPermalink "samples" $samples) -}}
+{{- $js := resources.Get "js/scene/main.ts" | js.Build $jsOpts | fingerprint -}}
+{{- $css := resources.Get "css/scene.css" | minify | fingerprint -}}
+<script>
+(function () {
+  var d = document.documentElement, KEY = "cjb-mode", pref = null;
+  d.classList.add("js");
+  try { pref = localStorage.getItem(KEY); } catch (e) {}
+  var q = new URLSearchParams(location.search);
+  if (q.has("hifi")) pref = "hifi"; else if (q.has("static")) pref = "static";
+  if (pref !== "hifi" && pref !== "static") pref = "auto";
+  var mm = function (m) { return matchMedia(m).matches; };
+  var c = navigator.connection || {};
+  var capable = !mm("(prefers-reduced-motion: reduce)") && mm("(min-width: 900px)") && mm("(pointer: fine)") &&
+    !c.saveData && !/2g|3g/.test(c.effectiveType || "");
+  var mode = pref === "auto" ? (capable ? "hifi" : "static") : pref;
+  d.setAttribute("data-mode-pref", pref);
+  d.setAttribute("data-mode", mode);
+
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-mode-set]");
+    if (!b) return;
+    e.preventDefault();
+    try { localStorage.setItem(KEY, b.getAttribute("data-mode-set")); } catch (err) {}
+    var url = new URL(location.href);
+    url.searchParams.delete("hifi"); url.searchParams.delete("static");
+    location.replace(url.toString());
+  });
+
+  if (mode !== "hifi") return;
+  var fallback = function () {
+    if (!d.classList.contains("scene-ready")) d.setAttribute("data-mode", "static");
+  };
+  var l = document.createElement("link");
+  l.rel = "stylesheet"; l.href = {{ $css.RelPermalink }}; l.integrity = {{ $css.Data.Integrity }};
+  document.head.appendChild(l);
+  var s = document.createElement("script");
+  s.src = {{ $js.RelPermalink }}; s.integrity = {{ $js.Data.Integrity }}; s.onerror = fallback;
+  document.head.appendChild(s);
+  setTimeout(fallback, 5000);
+})();
+</script>

@@ -58,14 +58,17 @@ A **golden-hour mid-century modern studio / rehearsal room**. Each object in the
 
 ### 4.4 Scene composition and art spec
 - One 16:9 master canvas at 3840×2160, shown with `object-fit: cover`. Focal points stay out of the edge crop zones.
-- Each object is a separate transparent layer with a fixed ID: `room-bg`, `desk`, `drums`, `credenza`, `record-player`, `shelf`, `prints`, `family-photo`, `foreground`.
+- Each object is a separate transparent layer with a fixed ID: `room-bg`, `shelf`, `guitar`, `credenza`, `record-player`, `prints`, `drums`, `desk`, `family-photo`, `dog`, `foreground`.
 - Hotspot polygons and camera targets for each object live in `data/scene.json`.
 - Each object has a default state and a hover/active state.
 
 ### 4.5 Art pipeline
 1. **Phase A:** placeholder geometric SVG art that follows the spec, so the build is never blocked on art.
-2. **Phase B:** AI-generated raster art. Each object is generated separately with a fixed style prompt and reference image, the background removed, touched up, and exported as AVIF/WebP at 1x and 2x. No vectorizing.
-3. Prompts and style references are versioned in `design/art-prompts.md`.
+2. **Phase B (Gemini):** generate the **whole room as one image** from `design/art/layout-guide.png` (consistent light, perspective and grain), then a Gemini edit of it with every object removed (the "clean plate"). A color-keyed mask painted over the master is split by `tools/art/split_layers.py` into one transparent layer per object plus the plate. This replaces the earlier plan of generating each object separately.
+3. **Night version (later):** a Gemini edit of the final day master, so the same mask splits it.
+4. Prompts, palette, mask key colors and commands: `design/art-prompts.md`.
+
+Scene contents added 2026-10-30: a dog asleep in its bed (`dog` layer, decorative) and a guitar on the wall (`guitar` layer). The guitar is a second playable instrument: clicking it enters a guitar mode (camera zoom, six strings, chord bar G/C/D/Em, keys G C D E and 1–6) where dragging across the body strums; it doesn't open a section, so the URL stays `/`.
 
 ## 5. Static Mode Design
 
@@ -111,7 +114,7 @@ Checked with Lighthouse from a local script.
 Work happens on the `redesign` branch.
 
 1. **Release 1 — Static redesign:** new `cjb-mcm` theme in static mode only, typography, home page, Umami, metadata and housekeeping. Ship.
-2. **Release 2 — Hi-fi scene with placeholder art:** scene runtime, hotspots, panel fragments, history routing, AUTO/toggle, accessibility, audio. Can stay behind the toggle until the art is ready.
+2. **Release 2 — Hi-fi scene with placeholder art:** scene runtime, hotspots, panel fragments, history routing, AUTO/toggle, accessibility, audio. **Decision (2026-10-30):** goes live for everyone via AUTO as soon as it ships, placeholder art included. Drum audio uses CC0 one-shots from Karoryfer "Big Rusty Drums" (`static/audio/drums/`), replaceable with CJ's own recordings under the same file names; the kit synthesizes hits if the files are absent.
 3. **Release 3 — Final art:** AI art pipeline replaces the placeholders, the static hero still is updated, and the OG image is cut.
 4. **Stretch:** day/night by local time, record-player "now playing", a retro OS window on the computer screen for Tech.
 

@@ -1,0 +1,5 @@
+User-agent: *
+# Hi-fi scene content fragments; the full pages are the canonical versions.
+Disallow: /*panel.html
+
+Sitemap: {{ "sitemap.xml" | absURL }}

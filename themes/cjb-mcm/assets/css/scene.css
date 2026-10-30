@@ -1,0 +1,312 @@
+/* Hi-fi studio scene. Only loaded when mode-boot picks hi-fi; everything is scoped to .scene-ready. */
+
+.scene-ready body {
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* Header floats over the scene */
+.scene-ready .site-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 20;
+  background: color-mix(in srgb, var(--paper) 82%, transparent);
+  backdrop-filter: blur(8px);
+}
+.scene-ready .site-header__inner { width: auto; margin-inline: 1.5rem; }
+.scene-ready .sound-toggle {
+  background: color-mix(in srgb, var(--walnut) 10%, transparent);
+  font: 500 .75rem/1 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+.scene-ready .sound-toggle[aria-pressed="true"] { background: var(--orange); color: var(--paper); }
+.scene-ready .site-header__inner > nav { margin-left: auto; }
+
+/* The static home content stays in the DOM for crawlers and no-JS, but isn't shown in hi-fi. */
+.scene-ready body > main { display: none; }
+
+/* ---- Stage ---------------------------------------------------------------------------- */
+
+.scene-viewport {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--sand);
+}
+.scene-stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1600px;
+  height: 900px;
+  transform-origin: 0 0;
+  transition: transform .9s cubic-bezier(.65, 0, .35, 1);
+  will-change: transform;
+}
+.scene-stage.no-anim,
+.scene-stage.no-anim * { transition: none !important; }
+.scene-stage > svg { display: block; }
+
+/* Parallax: groups and hotspots drift by depth with the pointer (vars set on the stage). */
+.scene-stage svg > g {
+  transform: translate(calc(var(--px, 0) * var(--depth, 0) * -16px), calc(var(--py, 0) * var(--depth, 0) * -9px));
+  transition: transform .5s ease-out, filter .25s ease;
+}
+.scene-stage svg > g.is-hot {
+  filter: brightness(1.1) drop-shadow(0 0 10px rgb(255 231 168 / .9));
+}
+
+.scene-hotspots,
+.scene-pads {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hotspot {
+  position: absolute;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  border-radius: 14px;
+  translate: calc(var(--px, 0) * var(--depth, 0) * -16px) calc(var(--py, 0) * var(--depth, 0) * -9px);
+  transition: translate .5s ease-out;
+}
+.hotspot:focus-visible {
+  outline: calc(3px / var(--k, 1)) solid var(--orange);
+  outline-offset: calc(4px / var(--k, 1));
+}
+.hotspot__label {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--cream);
+  font: 500 15px/1 var(--sans);
+  letter-spacing: .04em;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, -6px) scale(calc(1 / var(--k, 1)));
+  transform-origin: 50% 100%;
+  transition: opacity .2s ease;
+  pointer-events: none;
+}
+.hotspot:hover .hotspot__label,
+.hotspot:focus-visible .hotspot__label { opacity: 1; }
+.hotspot.is-current { pointer-events: none; }
+.hotspot.is-current .hotspot__label { opacity: 0; }
+
+/* Drum pads, shown when the camera is on the kit */
+.pad {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  pointer-events: auto;
+  border: calc(2px / var(--k, 1)) dashed rgb(244 232 204 / .75);
+  border-radius: 50%;
+  background: rgb(42 33 28 / .08);
+  cursor: pointer;
+  transition: background-color .15s ease;
+}
+.pad:hover { background: rgb(255 231 168 / .3); }
+.pad:focus-visible { outline: calc(3px / var(--k, 1)) solid var(--orange); }
+.pad kbd {
+  padding: calc(2px / var(--k, 1)) calc(6px / var(--k, 1));
+  border-radius: calc(4px / var(--k, 1));
+  background: var(--ink);
+  color: var(--cream);
+  font: 600 calc(12px / var(--k, 1)) / 1 var(--sans);
+}
+.pad.is-hit { animation: pad-hit .2s ease-out; }
+@keyframes pad-hit {
+  0% { background: rgb(225 167 48 / .7); transform: scale(1.08); }
+  100% { background: rgb(42 33 28 / .08); transform: scale(1); }
+}
+
+/* Guitar: strings over the art, strum zone over the body */
+.scene-guitar {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.scene-strings {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+.scene-strings line {
+  stroke: #F4E8CC;
+  stroke-width: var(--gauge, 1);
+  stroke-linecap: round;
+  opacity: .9;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.scene-strings line.is-plucked {
+  stroke: #FBE3A1;
+  animation: string-vibrate .5s ease-out;
+}
+@keyframes string-vibrate {
+  0%   { transform: translateX(1.4px); }
+  12%  { transform: translateX(-1.2px); }
+  24%  { transform: translateX(.9px); }
+  36%  { transform: translateX(-.7px); }
+  50%  { transform: translateX(.45px); }
+  70%  { transform: translateX(-.2px); }
+  100% { transform: none; }
+}
+.strum-zone {
+  position: absolute;
+  pointer-events: auto;
+  touch-action: none;
+  border-radius: 40%;
+  cursor: grab;
+}
+.strum-zone:active { cursor: grabbing; }
+
+.instrument-bar {
+  position: absolute;
+  left: 50%;
+  bottom: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem 1rem;
+  max-width: calc(100vw - 2rem);
+  padding: .6rem .75rem .6rem 1.25rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  box-shadow: 0 10px 30px -16px rgb(42 33 28 / .6);
+  font-family: var(--sans);
+  transform: translateX(-50%);
+}
+.instrument-bar[hidden] { display: none; }
+.instrument-bar__hint { margin: 0; font-size: .9rem; color: var(--ink-soft); }
+.instrument-bar__chords { display: flex; gap: .35rem; }
+.instrument-bar button {
+  border: 0;
+  border-radius: 999px;
+  font: 600 .9rem/1 var(--sans);
+  cursor: pointer;
+}
+.instrument-bar__chords button {
+  min-width: 2.75rem;
+  padding: .6rem .7rem;
+  background: color-mix(in srgb, var(--walnut) 10%, transparent);
+  color: var(--ink);
+}
+.instrument-bar__chords button[aria-pressed="true"] { background: var(--mustard); }
+.instrument-bar__chords button:hover { background: var(--orange); color: var(--paper); }
+.instrument-bar__back {
+  padding: .6rem 1rem;
+  background: var(--ink);
+  color: var(--cream);
+}
+.instrument-bar__back:hover { background: var(--orange); }
+
+.scene-hint {
+  position: absolute;
+  left: 1.5rem;
+  bottom: 1.5rem;
+  margin: 0;
+  padding: .55rem 1rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  font: 400 .95rem/1.2 var(--sans);
+  color: var(--ink-soft);
+}
+
+/* ---- Panel ---------------------------------------------------------------------------- */
+
+.scene-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 15;
+  width: min(46vw, 44rem);
+  background: var(--paper) var(--grain);
+  box-shadow: -20px 0 40px -24px rgb(42 33 28 / .6);
+  transform: translateX(100%);
+  transition: transform .6s cubic-bezier(.65, 0, .35, 1);
+}
+.scene-panel.is-open { transform: none; }
+.scene-panel__body {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-top: 4.5rem;
+}
+.scene-panel__close {
+  position: absolute;
+  top: 5.25rem;
+  right: 1.25rem;
+  z-index: 1;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--cream);
+  font: 400 1.6rem/1 var(--sans);
+  cursor: pointer;
+}
+.scene-panel__close:hover { background: var(--orange); }
+
+/* Article content in the narrower panel */
+.scene-panel .wrap { width: auto; margin-inline: 2rem; }
+.scene-panel .article { padding-top: 1.5rem; }
+.scene-panel .article__header,
+.scene-panel .prose,
+.scene-panel .post-footer,
+.scene-panel .article > .post-list,
+.scene-panel .article > .year { max-width: none; }
+.scene-panel .article__header { padding-right: 3rem; }
+.scene-panel h1:focus { outline: none; }
+.scene-panel .gallery { columns: 11rem; }
+.scene-panel .site-footer { margin-top: 3rem; }
+
+/* Narrow screens (manual Hi-Fi): panel becomes a bottom sheet */
+@media (max-width: 899px) {
+  /* The portrait overview only shows the middle of the room, so keep the nav as one scrolling row. */
+  .scene-ready .site-header__inner { margin-inline: .75rem; gap: .4rem .5rem; padding-block: .6rem; }
+  .scene-ready .site-header__name { margin-right: auto; font-size: 1.1rem; }
+  .scene-ready .site-header__inner > nav { order: 3; flex-basis: 100%; margin-left: 0; overflow-x: auto; }
+  .scene-ready .site-header .nav { flex-wrap: nowrap; gap: 1.1rem; font-size: .85rem; }
+  .scene-panel {
+    top: auto;
+    left: 0;
+    width: auto;
+    height: 56dvh;
+    border-radius: 16px 16px 0 0;
+    transform: translateY(100%);
+  }
+  .scene-panel__body { padding-top: 1rem; }
+  .scene-panel__close { top: .75rem; right: .75rem; }
+  .scene-panel .wrap { margin-inline: 1.25rem; }
+  .scene-hint { display: none; }
+  .instrument-bar {
+    width: calc(100vw - 2rem);
+    padding: .75rem;
+    border-radius: 1.25rem;
+    bottom: 1rem;
+  }
+  .instrument-bar__hint { flex-basis: 100%; text-align: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-stage,
+  .scene-stage svg > g,
+  .hotspot,
+  .scene-panel { transition: none; }
+}

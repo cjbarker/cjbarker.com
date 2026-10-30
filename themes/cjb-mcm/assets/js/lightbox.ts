@@ -35,6 +35,8 @@ function iconButton(className: string, label: string, path: string): HTMLButtonE
 }
 
 function initGallery(gallery: HTMLElement): void {
+  if (gallery.dataset.lightboxReady) return;
+  gallery.dataset.lightboxReady = "true";
   const links = Array.from(gallery.querySelectorAll<HTMLAnchorElement>("a[data-lightbox]"));
   if (!links.length) return;
 
@@ -138,4 +140,7 @@ function initGallery(gallery: HTMLElement): void {
   });
 }
 
-document.querySelectorAll<HTMLElement>(".gallery").forEach(initGallery);
+/** Attach the viewer to every .gallery under root. Safe to call more than once. */
+export function initLightbox(root: ParentNode = document): void {
+  root.querySelectorAll<HTMLElement>(".gallery").forEach(initGallery);
+}

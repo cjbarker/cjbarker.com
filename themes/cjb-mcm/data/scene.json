@@ -1,0 +1,94 @@
+{
+  "_comment": "Hi-fi scene map. Coordinates are in scene viewBox units (1600x900). layer = SVG group id; url opens a section, play = instrument mode instead in assets/scene/scene.svg. focus = area the camera frames when the section opens (defaults to rect). depth = parallax strength (0 = wall, 1 = foreground). Objects are listed left to right (keyboard tab order); later entries sit on top where hotspots overlap.",
+  "width": 1600,
+  "height": 900,
+  "objects": [
+    {
+      "id": "shelf",
+      "layer": "shelf",
+      "label": "Writing",
+      "hint": "Bookshelf",
+      "url": "/blog/",
+      "rect": [46, 156, 208, 488],
+      "depth": 0.4
+    },
+    {
+      "id": "guitar",
+      "layer": "guitar",
+      "label": "Guitar",
+      "hint": "Play the acoustic guitar",
+      "play": "guitar",
+      "rect": [388, 172, 104, 320],
+      "focus": [370, 170, 140, 310],
+      "depth": 0.3
+    },
+    {
+      "id": "record-player",
+      "layer": "record-player",
+      "label": "Listen on SoundCloud",
+      "hint": "Record player",
+      "url": "https://soundcloud.com/cjbarkbark",
+      "external": true,
+      "rect": [312, 496, 170, 48],
+      "depth": 0.4
+    },
+    {
+      "id": "drums",
+      "layer": "drums",
+      "label": "Music",
+      "hint": "Drum kit",
+      "url": "/music/",
+      "rect": [630, 545, 400, 260],
+      "depth": 0.7
+    },
+    {
+      "id": "prints",
+      "layer": "prints",
+      "label": "Photography",
+      "hint": "Framed prints",
+      "url": "/photography/",
+      "rect": [1050, 110, 420, 200],
+      "depth": 0.3
+    },
+    {
+      "id": "desk",
+      "layer": "desk",
+      "label": "Tech",
+      "hint": "Desk and computer",
+      "url": "/tech/",
+      "rect": [1142, 410, 328, 200],
+      "depth": 0.6
+    },
+    {
+      "id": "family-photo",
+      "layer": "family-photo",
+      "label": "About",
+      "hint": "Family photo",
+      "url": "/about/",
+      "rect": [1090, 536, 50, 58],
+      "focus": [1060, 400, 420, 260],
+      "depth": 0.6
+    }
+  ],
+  "pads": [
+    { "id": "hihat", "label": "Hi-hat", "key": "a", "rect": [615, 608, 90, 34] },
+    { "id": "crash", "label": "Crash cymbal", "key": "k", "rect": [700, 548, 110, 34] },
+    { "id": "ride", "label": "Ride cymbal", "key": "l", "rect": [900, 572, 120, 36] },
+    { "id": "snare", "label": "Snare drum", "key": "s", "rect": [686, 672, 78, 40] },
+    { "id": "tom", "label": "Rack tom", "key": "d", "rect": [796, 600, 70, 54] },
+    { "id": "floortom", "label": "Floor tom", "key": "f", "rect": [926, 670, 80, 95] },
+    { "id": "kick", "label": "Kick drum", "key": "j", "rect": [766, 662, 128, 134] }
+  ],
+  "depthLayers": {
+    "room-bg": 0.15,
+    "credenza": 0.4,
+    "dog": 0.85,
+    "foreground": 1
+  },
+  "guitar": {
+    "_comment": "String geometry for the playable guitar: nut and bridge as [x_low, x_high, y]; zone is the strum area [x, y, w, h], split into one band per string.",
+    "nut": [434, 446, 186],
+    "bridge": [428, 452, 455],
+    "zone": [386, 330, 108, 150]
+  }
+}

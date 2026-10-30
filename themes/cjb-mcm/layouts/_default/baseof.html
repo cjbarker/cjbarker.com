@@ -11,7 +11,7 @@
   </main>
   {{ partial "footer.html" . }}
   {{- if .HasShortcode "gallery" }}
-  {{- $js := resources.Get "js/lightbox.ts" | js.Build (dict "minify" true "target" "es2020") | fingerprint }}
+  {{- $js := resources.Get "js/gallery.ts" | js.Build (dict "minify" true "target" "es2020") | fingerprint }}
   <script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
   {{- end }}
 </body>
