@@ -1,14 +1,27 @@
 #!/usr/bin/env bash
 
-# Simple script to deploy hugo site to Google Cloud Platform - cloud storage
+# Deploy the Hugo site to the Google Cloud Storage bucket that serves cjbarker.com.
+# Uses `gcloud storage` (gsutil is legacy and leaves the gcloud CLI after March 2027:
+# https://docs.cloud.google.com/storage/docs/gsutil_install).
+#
+#   ./deploy.sh            build and deploy
+#   ./deploy.sh --dry-run  build, then show what the sync would upload/delete without changing the bucket
 
-# Fixes python/gsutil bug - https://github.com/GoogleCloudPlatform/gsutil/issues/961
-# Ensure brew install python@3.7
-#export CLOUDSDK_PYTHON=/usr/local/opt/python@3.7/bin/python3
-export CLOUDSDK_PYTHON=/usr/local/bin/python3
+BUCKET=gs://cjbarker.com
+PROJECT=cjbarker-website-1292
+
+DRY_RUN=()
+if [ "${1:-}" = "--dry-run" ]; then
+    DRY_RUN=(--dry-run)
+fi
+
+if ! command -v gcloud >/dev/null 2>&1; then
+    >&2 echo "gcloud CLI not found - install the Google Cloud CLI and run 'gcloud auth login'"
+    exit 1
+fi
 
 # ensure right project settings
-gcloud config set project cjbarker-website-1292
+gcloud config set project "$PROJECT"
 
 # Clear and recreate site
 rm -rf public/
@@ -19,26 +32,36 @@ if [ ! -d "public" ]; then
     exit 2
 fi
 
-# Enable public readable bucket
-gsutil defacl ch -u AllUsers:R gs://cjbarker.com
-if [ $? -ne 0 ]; then
-    >&2 echo "Unable to set public readable bucket"
-    exit 3
+if [ ${#DRY_RUN[@]} -eq 0 ]; then
+    # Enable public readable bucket: new objects readable by everyone
+    gcloud storage buckets update "$BUCKET" --add-default-object-acl-grant=entity=allUsers,role=READER
+    if [ $? -ne 0 ]; then
+        >&2 echo "Unable to set public readable bucket"
+        exit 3
+    fi
 fi
 
-# Copy/sync files
+# Copy/sync files: mirror public/ to the bucket, deleting objects no longer in the build.
+# --gzip-in-flight compresses text assets during upload only (objects are stored uncompressed).
 cd public/
-# Bug on parallel processing those -o flag
-# https://github.com/GoogleCloudPlatform/gsutil/issues/1100
-# -j gzips text assets on upload; GCS serves them with Content-Encoding: gzip
-gsutil -o "GSUtil:parallel_process_count=1" -h "Cache-Control:public,max-age=3600" -m rsync -r -d -j html,css,js,xml,svg,txt . gs://cjbarker.com
+gcloud storage rsync . "$BUCKET" \
+    --recursive \
+    --delete-unmatched-destination-objects \
+    --gzip-in-flight=html,css,js,xml,svg,txt \
+    --cache-control="public,max-age=3600" \
+    "${DRY_RUN[@]}"
 if [ $? -ne 0 ]; then
     >&2 echo "Unable to copy files from public to bucket"
     exit 4
 fi
 
+if [ ${#DRY_RUN[@]} -gt 0 ]; then
+    echo "Dry run: bucket unchanged"
+    exit 0
+fi
+
 # Set index & 404 pages
-gsutil web set -m index.html -e 404.html gs://cjbarker.com
+gcloud storage buckets update "$BUCKET" --web-main-page-suffix=index.html --web-error-page=404.html
 if [ $? -ne 0 ]; then
     >&2 echo "Unable to set index & 404 web pages"
     exit 5

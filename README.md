@@ -37,6 +37,8 @@ Access server locally with support of LiveReload request debug enabled: [http://
 Build the static site via Hugo, which will create directory 'public' for copying contents to hosting endpoint.
 
 ```bash
-hugo
-./deploy.sh
+./deploy.sh            # builds with hugo, then syncs public/ to gs://cjbarker.com
+./deploy.sh --dry-run  # builds, then lists what would be uploaded or deleted, without changing the bucket
 ```
+
+Requires the Google Cloud CLI (`gcloud storage`; gsutil is no longer used) and an active `gcloud auth login`.
