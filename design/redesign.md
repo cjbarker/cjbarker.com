@@ -83,7 +83,7 @@ Scene contents added 2026-10-30: a dog asleep in its bed (`dog` layer, decorativ
 ## 5. Static Mode Design
 
 - Same mid-century language: palette, grain texture, illustrated hero (still image from the scene).
-- **Typography:** Jost (headings) plus Fraunces (body), self-hosted as latin-subset WOFF2.
+- **Typography:** Jost (headings) plus Source Serif 4 (body; switched from Fraunces, whose quirky J and f read poorly in paragraphs), self-hosted as latin-subset WOFF2.
 - **Home page:** hero still with the mode toggle, then the intro ("Husband, father, technologist, drummer"), then four section cards (Tech, Music, Photography, Writing) with teasers, then the 3 latest posts, then the footer with social links.
 - Section pages keep their current URLs and content.
 

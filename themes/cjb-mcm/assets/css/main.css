@@ -7,14 +7,14 @@
   font-display: swap;
 }
 @font-face {
-  font-family: "Fraunces";
-  src: url("/fonts/fraunces-latin.woff2") format("woff2");
+  font-family: "Source Serif 4";
+  src: url("/fonts/source-serif-4-latin.woff2") format("woff2");
   font-weight: 400 700;
   font-display: swap;
 }
 @font-face {
-  font-family: "Fraunces";
-  src: url("/fonts/fraunces-italic-latin.woff2") format("woff2");
+  font-family: "Source Serif 4";
+  src: url("/fonts/source-serif-4-italic-latin.woff2") format("woff2");
   font-style: italic;
   font-weight: 400;
   font-display: swap;
@@ -38,7 +38,7 @@
   --green-accent: #D2632B;
 
   --sans: "Jost", "Futura", "Century Gothic", system-ui, sans-serif;
-  --serif: "Fraunces", Georgia, serif;
+  --serif: "Source Serif 4", Georgia, serif;
 
   --measure: 40.5rem;
   --wide: 72rem;
