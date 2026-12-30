@@ -241,7 +241,7 @@
 .scene-hint {
   position: absolute;
   left: 1.5rem;
-  bottom: 2.4rem; /* above the copyright line */
+  bottom: 1.5rem;
   margin: 0;
   padding: .55rem 1rem;
   border-radius: 999px;
@@ -252,7 +252,7 @@
 
 .scene-copyright {
   position: absolute;
-  left: 1.5rem;
+  right: 1.5rem;
   bottom: .8rem;
   margin: 0;
   font: 400 .875rem/1 var(--sans);
