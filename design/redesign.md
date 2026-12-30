@@ -22,7 +22,9 @@ A **golden-hour mid-century modern studio / rehearsal room**. Each object in the
 | Framed family photo or LEGO figure on desk | **About** (`/about/`) | |
 | Record player on credenza | Extra: SoundCloud / "now playing" | Optional |
 
-**Art direction:** golden-hour light; walnut and teak, mustard, burnt orange, olive and teal; Eames-style chair, tulip lamp, credenza; flat shapes with subtle grain. Day/night by local time is a **stretch goal**.
+**Art direction:** golden-hour light; walnut and teak, mustard, burnt orange, olive and teal; Eames-style chair, tulip lamp, credenza; flat shapes with subtle grain. Day/night by local time is part of Release 3 (see 4.6).
+
+**Update (2026-10-30):** the final scene art is **photorealistic**: a real-looking mid-century home studio photographed straight-on in golden-hour light, with CJ's own drum kit and dog from reference photos. The flat placeholder stays as the layout guide. Since photo layers show seams sooner than flat art, parallax depth gets toned down at integration.
 
 ## 3. Two Modes
 
@@ -65,10 +67,18 @@ A **golden-hour mid-century modern studio / rehearsal room**. Each object in the
 ### 4.5 Art pipeline
 1. **Phase A:** placeholder geometric SVG art that follows the spec, so the build is never blocked on art.
 2. **Phase B (Gemini):** generate the **whole room as one image** from `design/art/layout-guide.png` (consistent light, perspective and grain), then a Gemini edit of it with every object removed (the "clean plate"). A color-keyed mask is built automatically by `tools/art/auto_mask.py` (objects = where the master differs from the plate; layer = nearest object region in the layout, or in an optional Gemini label map) and `tools/art/split_layers.py` cuts one transparent layer per object plus the plate. `tools/art/make_layers.sh day|night` runs both; no hand-painted mask needed. This replaces the earlier plan of generating each object separately.
-3. **Night version (later):** a Gemini edit of the final day master, so the same mask splits it.
+3. **Night version:** a Gemini edit of the final day master, so the same mask splits it; `tools/art/check_alignment.py` (run by `make_layers.sh night`) stops if night doesn't line up with day.
 4. Prompts, palette, mask key colors and commands: `design/art-prompts.md`.
 
 Scene contents added 2026-10-30: a dog asleep in its bed (`dog` layer, decorative) and a guitar on the wall (`guitar` layer). The guitar is a second playable instrument: clicking it enters a guitar mode (camera zoom, six strings, chord bar G/C/D/Em, keys G C D E and 1–6) where dragging across the body strums; it doesn't open a section, so the URL stays `/`.
+
+### 4.6 Day and night
+- Two versions of the scene art: `art/day/` and `art/night/`, split with the same mask so every layer,
+  hotspot, drum pad and guitar string lines up in both.
+- The visitor's **local time** picks the version: night from 19:00 to 06:00 by default, day otherwise.
+  The page rechecks once a minute and crossfades if the hour boundary passes while it's open.
+- Applies to the hi-fi scene and the static home hero (a small inline script swaps the hero to night;
+  no JavaScript = day). Both versions' layers load lazily so only the active one costs bandwidth.
 
 ## 5. Static Mode Design
 
@@ -115,8 +125,8 @@ Work happens on the `redesign` branch.
 
 1. **Release 1 — Static redesign:** new `cjb-mcm` theme in static mode only, typography, home page, Umami, metadata and housekeeping. Ship.
 2. **Release 2 — Hi-fi scene with placeholder art:** scene runtime, hotspots, panel fragments, history routing, AUTO/toggle, accessibility, audio. **Decision (2026-10-30):** goes live for everyone via AUTO as soon as it ships, placeholder art included. Drum audio uses CC0 one-shots from Karoryfer "Big Rusty Drums" (`static/audio/drums/`), replaceable with CJ's own recordings under the same file names; the kit synthesizes hits if the files are absent.
-3. **Release 3 — Final art:** AI art pipeline replaces the placeholders, the static hero still is updated, and the OG image is cut.
-4. **Stretch:** day/night by local time, record-player "now playing", a retro OS window on the computer screen for Tech.
+3. **Release 3 — Final art:** AI art pipeline replaces the placeholders with day and night versions switched by local time, the static hero still is updated, and the OG image is cut.
+4. **Stretch:** record-player "now playing", a retro OS window on the computer screen for Tech.
 
 ## 11. Open Inputs Needed from CJ
 

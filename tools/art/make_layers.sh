@@ -4,20 +4,29 @@
 #   tools/art/make_layers.sh day      # needs design/art/source/day.png and day-plate.png
 #   tools/art/make_layers.sh night    # needs night.png and night-plate.png, reuses day-mask.png
 #
+# Night must line up with day (it shares the mask, hotspots, drum pads and guitar strings), so it is
+# checked against day.png first and stops if it's offset; pass --force to split anyway.
+#
 # Builds design/art/source/<scene>-mask.png automatically (plus <scene>-mask-preview.jpg to check),
 # unless that mask already exists (e.g. you touched it up by hand); pass --remask to rebuild it.
 # Night always reuses the day mask so day and night layers line up exactly.
-# Extra options (e.g. --threshold 35) are passed to auto_mask.py.
+# Uses design/art/source/<scene>-labels.png as the label map when it exists (label mode).
+# Extra options (e.g. --threshold 35, --add shelf:100,120,110,105) are passed to auto_mask.py.
 set -euo pipefail
 
 cd "$(dirname "$0")/../.."
 SRC=design/art/source
 TOOLS=tools/art
 
-scene=${1:?usage: make_layers.sh day|night [--remask] [auto_mask options]}
+scene=${1:?usage: make_layers.sh day|night [--remask] [--force] [auto_mask options]}
 shift
 remask=0
-if [[ ${1:-} == --remask ]]; then remask=1; shift; fi
+force=0
+while [[ ${1:-} == --remask || ${1:-} == --force ]]; do
+  [[ $1 == --remask ]] && remask=1
+  [[ $1 == --force ]] && force=1
+  shift
+done
 
 master=$SRC/$scene.png
 plate=$SRC/$scene-plate.png
@@ -28,11 +37,22 @@ done
 if [[ $scene == night ]]; then
   mask=$SRC/day-mask.png
   [[ -f $mask ]] || { echo "missing $mask: run 'make_layers.sh day' first" >&2; exit 2; }
+  echo "== checking night lines up with day"
+  for f in "$master" "$plate"; do
+    if ! python3 -I $TOOLS/check_alignment.py "$SRC/day.png" "$f"; then
+      [[ $force == 1 ]] || { echo "stopping (pass --force to split anyway)" >&2; exit 1; }
+    fi
+  done
 else
   mask=$SRC/$scene-mask.png
   if [[ $remask == 1 || ! -f $mask ]]; then
     echo "== building mask"
-    python3 -I $TOOLS/auto_mask.py --master "$master" --plate "$plate" \
+    labels=()
+    if [[ -f $SRC/$scene-labels.png ]]; then
+      labels=(--labels "$SRC/$scene-labels.png")
+      echo "   using label map $SRC/$scene-labels.png"
+    fi
+    python3 -I $TOOLS/auto_mask.py --master "$master" --plate "$plate" "${labels[@]}" \
       --out "$mask" --preview "$SRC/$scene-mask-preview.jpg" "$@" ||
       echo "   (warnings above: check $SRC/$scene-mask-preview.jpg)"
   else

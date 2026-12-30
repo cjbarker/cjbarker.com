@@ -1,7 +1,17 @@
 #!/usr/bin/env python3
 """Build the color-keyed layer mask automatically, instead of painting it by hand.
 
-How it works:
+Two modes (picked automatically):
+
+Label mode (when --labels is a key-colored silhouette map of the finished art, e.g. from Gemini):
+  Each layer is its silhouette from the label map, aligned to the master, cleaned of specks, with
+  holes filled and JPEG seams between touching objects closed. Recommended for photographic art,
+  where Gemini repaints the floor and light in the empty room so a pixel difference is unreliable.
+  --extras also adds strongly differing spots near a layer that the label map missed, and
+  --add layer:x,y,w,h does the same only inside one box (scene units, 1600x900), for an object the
+  label map left out, e.g. --add shelf:100,120,110,105 for a plant on top of the bookshelf.
+
+Difference mode (default, with the placeholder layout as the label map):
   1. Objects = where the finished scene (--master) differs from the empty room (--plate).
      The difference is blurred, thresholded, cleaned of speckles, and holes inside objects
      (e.g. a cream drum head in front of a cream wall) are filled.
@@ -29,12 +39,14 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from split_layers import HEIGHT, KEYS, WIDTH, fit, key_alpha  # noqa: E402
+from check_alignment import best_shift  # noqa: E402
+from split_layers import HEIGHT, KEYS, SCENE_H, SCENE_W, WIDTH, fit, key_alpha  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 DEFAULT_LABELS = REPO / "design/art/mask-template.png"
 WORK = (WIDTH // 2, HEIGHT // 2)  # difference matte resolution
 MID = (WIDTH // 4, HEIGHT // 4)  # hole-filling resolution
+EDGE_BAND = 3  # label mode: edge trim width in WORK px (6 px at full size)
 GRID = (WIDTH // 8, HEIGHT // 8)  # label-zone resolution (480x270)
 
 
@@ -81,6 +93,84 @@ def label_zones(labels: Image.Image, margin: float) -> dict:
     return zones
 
 
+def fill_layer_holes(layer: Image.Image, zone_mid: Image.Image | None = None) -> Image.Image:
+    """Fill holes in a WORK-resolution layer. Holes are found at quarter resolution within the
+    layer's bounding box, and only hole interiors are added back, so outlines keep their edges."""
+    mid = binary(layer.resize(MID, Image.BILINEAR), 64)
+    box = mid.getbbox()
+    if not box:
+        return layer
+    holes = Image.new("L", MID, 0)
+    part = mid.crop(box)
+    holes.paste(ImageChops.subtract(fill_holes(part), part), box[:2])
+    if zone_mid is not None:
+        holes = ImageChops.multiply(holes, zone_mid)
+    # Grow holes slightly: the coarser scale shrinks them, which would leave a thin unfilled ring.
+    # Holes are enclosed by object pixels, so growing into those is harmless.
+    holes = binary(holes.resize(WORK, Image.BILINEAR), 64).filter(ImageFilter.MaxFilter(7))
+    return ImageChops.lighter(layer, holes)
+
+
+def shift_image(img: Image.Image, dx: int, dy: int) -> Image.Image:
+    """Translate by (dx, dy), filling the uncovered edge with black (ImageChops.offset wraps)."""
+    out = Image.new(img.mode, img.size, 0)
+    out.paste(img, (dx, dy))
+    return out
+
+
+def difference_layers(master, plate, labels, threshold: int, margin: float) -> dict:
+    matte = object_matte(master, plate, threshold)
+    zones = label_zones(labels, margin)
+    layers = {}
+    for name in KEYS:
+        layer = ImageChops.multiply(matte, zones[name].resize(WORK, Image.NEAREST))
+        layers[name] = fill_layer_holes(layer, zones[name].resize(MID, Image.NEAREST))
+    return layers
+
+
+def silhouette_layers(master, plate, labels, threshold: int, margin: float, extras: bool) -> dict:
+    dx, dy = best_shift(master, labels)
+    if dx or dy:
+        print(f"  label map shifted {dx:+d},{dy:+d} px to line up with the master")
+        labels = shift_image(labels, dx, dy)
+    small = labels.resize(WORK, Image.BILINEAR)
+    # Gemini's silhouettes run a few px wider than the objects, so each cutout would carry a rim of
+    # wall. Near the edge (EDGE_BAND), keep only pixels that actually differ from the empty room.
+    edge_matte = object_matte(master, plate, 20)
+    layers = {}
+    for name, color in KEYS.items():
+        sil = key_alpha(small, color, 70)  # a little looser: Gemini JPEGs shift colors
+        sil = sil.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.MaxFilter(3))  # drop specks
+        sil = fill_layer_holes(sil)
+        core = sil.filter(ImageFilter.MinFilter(2 * EDGE_BAND + 1))
+        band = ImageChops.subtract(sil, core)
+        layers[name] = ImageChops.lighter(core, ImageChops.multiply(band, edge_matte))
+
+    # Close seams: JPEG blends where two objects meet match neither key, which would leave hairlines
+    # of empty room between them. Give enclosed gaps to an adjacent layer, front-most first.
+    union = Image.new("L", WORK, 0)
+    for layer in layers.values():
+        union = ImageChops.lighter(union, layer)
+    gaps = ImageChops.subtract(union.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.MinFilter(9)), union)
+    for name in reversed(list(KEYS)):
+        grow = ImageChops.multiply(layers[name].filter(ImageFilter.MaxFilter(9)), gaps)
+        layers[name] = ImageChops.lighter(layers[name], grow)
+        gaps = ImageChops.subtract(gaps, grow)
+        union = ImageChops.lighter(union, grow)
+
+    if extras:
+        # Objects the label map missed: strong master/plate differences near a layer, not yet claimed.
+        matte = object_matte(master, plate, threshold).filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MaxFilter(5))
+        free = ImageChops.subtract(matte, union.filter(ImageFilter.MaxFilter(5)))
+        zones = label_zones(labels, margin)
+        for name in reversed(list(KEYS)):
+            extra = ImageChops.multiply(free, zones[name].resize(WORK, Image.NEAREST))
+            if extra.getbbox():
+                layers[name] = ImageChops.lighter(layers[name], extra)
+                free = ImageChops.subtract(free, extra)
+    return layers
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--master", required=True, type=Path)
@@ -88,7 +178,10 @@ def main() -> int:
     ap.add_argument("--labels", type=Path, default=DEFAULT_LABELS, help="key-colored label map (default: placeholder layout)")
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--preview", type=Path, help="optional JPEG/PNG preview of the layers over the master")
-    ap.add_argument("--threshold", type=int, default=28, help="color difference that counts as an object, 0-255 (default 28)")
+    ap.add_argument("--threshold", type=int, help="color difference that counts as an object, 0-255 (default 28; 60 for --extras)")
+    ap.add_argument("--mode", choices=["auto", "diff", "labels"], default="auto", help="auto = labels when --labels is given, else diff")
+    ap.add_argument("--extras", action="store_true", help="label mode: also add strong differences near a layer that the label map missed")
+    ap.add_argument("--add", action="append", default=[], metavar="LAYER:X,Y,W,H", help="add strong differences inside this box (scene units) to LAYER; repeatable")
     ap.add_argument("--margin", type=float, default=0.04, help="how far a layer may extend beyond its label region, as a fraction of image width (default 0.04)")
     args = ap.parse_args()
 
@@ -96,30 +189,38 @@ def main() -> int:
     plate = fit(Image.open(args.plate).convert("RGB"), Image.LANCZOS)
     labels = fit(Image.open(args.labels).convert("RGB"), Image.NEAREST)
 
-    matte = object_matte(master, plate, args.threshold)
-    zones = label_zones(labels, args.margin)
+    mode = args.mode
+    if mode == "auto":
+        mode = "diff" if args.labels.resolve() == DEFAULT_LABELS.resolve() else "labels"
+    print(f"  mode: {mode}")
+    if mode == "labels":
+        layers = silhouette_layers(master, plate, labels, args.threshold or 60, args.margin, args.extras)
+    else:
+        layers = difference_layers(master, plate, labels, args.threshold or 28, args.margin)
+
+    if args.add:
+        strong = object_matte(master, plate, args.threshold or 60)
+        sx, sy = WORK[0] / SCENE_W, WORK[1] / SCENE_H
+        for spec in args.add:
+            name, _, box = spec.partition(":")
+            if name not in KEYS:
+                ap.error(f"--add: unknown layer {name!r}")
+            x, y, w, h = (float(v) for v in box.split(","))
+            region = Image.new("L", WORK, 0)
+            ImageDraw.Draw(region).rectangle([x * sx, y * sy, (x + w) * sx, (y + h) * sy], fill=255)
+            extra = ImageChops.multiply(strong, region)
+            layers[name] = ImageChops.lighter(layers[name], extra)
+            for other in KEYS:  # the added pixels belong to this layer only
+                if other != name:
+                    layers[other] = ImageChops.subtract(layers[other], extra)
+            print(f"  added {extra.histogram()[255]} px of differences in {box} to {name}")
 
     mask = Image.new("RGB", (WIDTH, HEIGHT), (0, 0, 0))
     preview = master.copy() if args.preview else None
     total = WIDTH * HEIGHT
     problems = 0
     for name, color in KEYS.items():
-        zone = zones[name]
-        layer = ImageChops.multiply(matte, zone.resize(WORK, Image.NEAREST))
-        # Fill holes per layer (so separate objects can't enclose each other). Holes are found at
-        # quarter resolution within the layer's bounding box, and only hole interiors are added
-        # back, so outlines keep the finer matte's edges.
-        mid = binary(layer.resize(MID, Image.BILINEAR), 64)
-        box = mid.getbbox()
-        if box:
-            holes = Image.new("L", MID, 0)
-            part = mid.crop(box)
-            holes.paste(ImageChops.subtract(fill_holes(part), part), box[:2])
-            holes = ImageChops.multiply(holes, zone.resize(MID, Image.NEAREST))
-            # Grow holes slightly: the coarser scale shrinks them, which would leave a thin unfilled
-            # ring. Holes are enclosed by object pixels, so growing into those is harmless.
-            holes = binary(holes.resize(WORK, Image.BILINEAR), 64).filter(ImageFilter.MaxFilter(7))
-            layer = ImageChops.lighter(layer, holes)
+        layer = layers[name]
         full = binary(layer.resize((WIDTH, HEIGHT), Image.BILINEAR))
         coverage = full.histogram()[255] / total
         seed_area = key_alpha(labels, color, 60).histogram()[255] / total
@@ -128,7 +229,7 @@ def main() -> int:
             flag = "  <- much smaller than expected; object missing or threshold too high?"
             problems += 1
         elif seed_area and coverage > seed_area * 3:
-            flag = "  <- much larger than expected; plate differs a lot here, try a higher --threshold"
+            flag = "  <- much larger than expected" + ("; plate differs a lot here, try a higher --threshold" if mode == "diff" else "")
             problems += 1
         print(f"  {name:14} {coverage:7.2%} of frame (layout: {seed_area:6.2%}){flag}")
         mask.paste(color, (0, 0), full)
