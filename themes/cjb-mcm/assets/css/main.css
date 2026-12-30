@@ -32,6 +32,10 @@
   --teal: #2F7F7A;
   --ink: #2A211C;
   --ink-soft: #5A4A3F;
+  /* Header/footer: walnut, with a burnt-orange accent that echoes the credenza and chair. */
+  --green: #4A3326;
+  --green-deep: #2E2019;
+  --green-accent: #D2632B;
 
   --sans: "Jost", "Futura", "Century Gothic", system-ui, sans-serif;
   --serif: "Fraunces", Georgia, serif;
@@ -202,6 +206,26 @@ html[data-mode-pref="auto"] [data-mode-set="auto"] {
   color: var(--cream);
 }
 
+/* Dark header (static pages and the hi-fi studio). Colors are the --green* variables in :root (named for the first scheme tried; currently walnut). */
+.site-header {
+  background: var(--green) var(--grain);
+  border-bottom-color: transparent;
+}
+.site-header__name { color: var(--cream); }
+.site-header .nav a { color: color-mix(in srgb, var(--cream) 78%, transparent); }
+.site-header .nav a:hover,
+.site-header .nav a[aria-current="page"] { color: var(--cream); }
+.site-header .nav a[aria-current="page"] { border-bottom-color: var(--green-accent); }
+.site-header .mode-toggle { background: color-mix(in srgb, var(--cream) 12%, transparent); }
+.site-header .mode-toggle button { color: color-mix(in srgb, var(--cream) 78%, transparent); }
+.site-header .mode-toggle button:hover { color: var(--cream); }
+html[data-mode-pref="hifi"] .site-header [data-mode-set="hifi"],
+html[data-mode-pref="static"] .site-header [data-mode-set="static"],
+html[data-mode-pref="auto"] .site-header [data-mode-set="auto"] {
+  background: var(--cream);
+  color: var(--green-deep);
+}
+
 /* Hi-fi: keep the page hidden until the scene is ready (mode-boot falls back to static after 5s). */
 html[data-mode="hifi"] { background: var(--sand); }
 html[data-mode="hifi"]:not(.scene-ready) body { visibility: hidden; }
@@ -210,9 +234,10 @@ html[data-mode="hifi"]:not(.scene-ready) body { visibility: hidden; }
 
 .site-footer {
   margin-top: 5rem;
-  background: var(--walnut) var(--grain);
+  background: var(--green-deep) var(--grain);
   color: var(--cream);
   font-family: var(--sans);
+  border-top: 3px solid var(--green-accent);
 }
 .site-footer__inner {
   padding-block: 2.5rem;

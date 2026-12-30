@@ -10,16 +10,18 @@
   position: fixed;
   inset: 0 0 auto;
   z-index: 20;
-  background: color-mix(in srgb, var(--paper) 82%, transparent);
+  background: color-mix(in srgb, var(--green) 90%, transparent);
   backdrop-filter: blur(8px);
 }
 .scene-ready .site-header__inner { width: auto; margin-inline: 1.5rem; }
 .scene-ready .sound-toggle {
-  background: color-mix(in srgb, var(--walnut) 10%, transparent);
+  background: color-mix(in srgb, var(--cream) 12%, transparent);
+  color: color-mix(in srgb, var(--cream) 78%, transparent);
   font: 500 .75rem/1 var(--sans);
   text-transform: uppercase;
   letter-spacing: .08em;
 }
+.scene-ready .sound-toggle:hover { color: var(--cream); }
 .scene-ready .sound-toggle[aria-pressed="true"] { background: var(--orange); color: var(--paper); }
 .scene-ready .site-header__inner > nav { margin-left: auto; }
 
@@ -317,7 +319,8 @@
   /* The portrait overview only shows the middle of the room, so keep the nav as one scrolling row. */
   .scene-ready .site-header__inner { margin-inline: .75rem; gap: .4rem .5rem; padding-block: .6rem; }
   .scene-ready .site-header__name { margin-right: auto; font-size: 1.1rem; }
-  .scene-ready .site-header__inner > nav { order: 3; flex-basis: 100%; margin-left: 0; overflow-x: auto; }
+  .scene-ready .site-header__inner > nav { order: 3; flex-basis: 100%; margin-left: 0; overflow-x: auto; scrollbar-width: none; }
+  .scene-ready .site-header__inner > nav::-webkit-scrollbar { display: none; }
   .scene-ready .site-header .nav { flex-wrap: nowrap; gap: 1.1rem; font-size: .85rem; }
   .scene-panel {
     top: auto;
