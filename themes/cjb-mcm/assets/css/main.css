@@ -136,20 +136,10 @@ hr {
 }
 .site-header__name {
   font: 600 1.35rem/1 var(--sans);
-  letter-spacing: .02em;
+  letter-spacing: .08em;
+  text-transform: uppercase;
   color: var(--ink);
   text-decoration: none;
-}
-.site-header__name::before {
-  content: "";
-  display: inline-block;
-  width: .7em;
-  height: .7em;
-  margin-right: .45em;
-  border-radius: 50%;
-  background: var(--orange);
-  box-shadow: .35em 0 0 var(--mustard);
-  vertical-align: .02em;
 }
 .nav {
   display: flex;
