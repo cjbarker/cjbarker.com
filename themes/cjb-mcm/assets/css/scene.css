@@ -311,6 +311,9 @@
 .scene-panel .article > .year { max-width: none; }
 .scene-panel .article__header { padding-right: 3rem; }
 .scene-panel h1:focus { outline: none; }
+/* Anchor targets land below the fixed header. */
+.scene-panel__body [id],
+.scene-panel__body a[name] { scroll-margin-top: 5.5rem; }
 .scene-panel .gallery { columns: 11rem; }
 /* Short sections: keep the footer at the bottom of the panel instead of leaving space below it. */
 .scene-panel__body { display: flex; flex-direction: column; }

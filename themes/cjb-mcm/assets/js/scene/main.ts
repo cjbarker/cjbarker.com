@@ -345,6 +345,23 @@ async function boot(): Promise<void> {
     });
   };
 
+  let panelPath = location.pathname; // the page currently shown in the panel
+
+  /** The element a #hash points to inside the panel: by id, or by an old-style <a name>. */
+  const anchorFor = (hash: string): HTMLElement | null => {
+    const name = decodeURIComponent(hash.replace(/^#/, ""));
+    if (!name) return null;
+    const q = CSS.escape(name);
+    return body.querySelector<HTMLElement>(`[id="${q}"], a[name="${q}"]`);
+  };
+
+  const scrollToHash = (hash: string): boolean => {
+    const target = anchorFor(hash);
+    if (target) target.scrollIntoView({ block: "start" });
+    else if (!hash) body.scrollTop = 0;
+    return !!target;
+  };
+
   const openPanel = (content: Node, title: string, hash = "") => {
     body.replaceChildren(content);
     if (footer) body.append(footer);
@@ -354,12 +371,11 @@ async function boot(): Promise<void> {
     document.title = title;
     body.scrollTop = 0;
     initLightbox(body);
-    const target = hash ? body.querySelector(decodeURIComponent(hash)) : null;
-    if (target) target.scrollIntoView();
+    const found = scrollToHash(hash);
     const h1 = body.querySelector<HTMLElement>("h1");
     if (h1) {
       h1.tabIndex = -1;
-      h1.focus({ preventScroll: !!target });
+      h1.focus({ preventScroll: found });
     }
   };
 
@@ -372,7 +388,14 @@ async function boot(): Promise<void> {
 
   const go = async (path: string, push: boolean, hash = "") => {
     const token = ++navToken;
+    // Same page already in the panel (in-page anchor, or Back/Forward between its anchors): just scroll.
+    if (path !== "/" && path === panelPath && !panel.hidden) {
+      if (push) history.pushState(null, "", path + hash);
+      scrollToHash(hash);
+      return;
+    }
     if (path === "/") {
+      panelPath = "/";
       if (push) history.pushState(null, "", "/");
       closePanel();
       setFocus(null);
@@ -395,6 +418,7 @@ async function boot(): Promise<void> {
       return;
     }
     if (push) history.pushState(null, "", path + hash);
+    panelPath = path;
     openPanel(document.importNode(frag, true), frag.dataset.title || homeTitle, hash);
     setFocus(objectFor(path) ?? focused);
     updateNav(path);
@@ -407,13 +431,16 @@ async function boot(): Promise<void> {
     if (a.target && a.target !== "_self") return;
     const url = new URL(a.href, location.href);
     if (url.origin !== location.origin || !url.pathname.endsWith("/")) return;
-    if (url.pathname === location.pathname && url.hash) return; // in-page anchor
     e.preventDefault();
     if (a.classList.contains("hotspot")) lastSpot = a;
     void go(url.pathname, true, url.hash);
   });
 
   close.addEventListener("click", () => void go("/", true));
+  // The browser fires hashchange (not popstate) for some anchor navigations, e.g. editing the URL.
+  window.addEventListener("hashchange", () => {
+    if (location.pathname === panelPath) scrollToHash(location.hash);
+  });
   window.addEventListener("popstate", () => void go(location.pathname, false, location.hash));
   window.addEventListener("resize", camera);
 
@@ -567,6 +594,7 @@ async function boot(): Promise<void> {
   stage.classList.add("no-anim");
   const path = location.pathname;
   if (path !== "/") {
+    panelPath = path;
     openPanel(main, document.title, location.hash);
     setFocus(objectFor(path));
   } else {
