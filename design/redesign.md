@@ -126,7 +126,7 @@ Work happens on the `redesign` branch.
 1. **Release 1 — Static redesign:** new `cjb-mcm` theme in static mode only, typography, home page, Umami, metadata and housekeeping. Ship.
 2. **Release 2 — Hi-fi scene with placeholder art:** scene runtime, hotspots, panel fragments, history routing, AUTO/toggle, accessibility, audio. **Decision (2026-10-30):** goes live for everyone via AUTO as soon as it ships, placeholder art included. Drum audio uses CC0 one-shots from Karoryfer "Big Rusty Drums" (`static/audio/drums/`), replaceable with CJ's own recordings under the same file names; the kit synthesizes hits if the files are absent.
 3. **Release 3 — Final art:** AI art pipeline replaces the placeholders with day and night versions switched by local time, the static hero still is updated, and the OG image is cut.
-4. **Stretch:** record-player "now playing", a retro OS window on the computer screen for Tech.
+4. **Stretch:** a retro OS window on the computer screen for Tech. (Record-player "now playing" shipped: a docked SoundCloud-driven mini-player in hi-fi mode.)
 
 ## 11. Open Inputs Needed from CJ
 

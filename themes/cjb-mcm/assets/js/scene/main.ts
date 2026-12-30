@@ -11,6 +11,7 @@ import { type ArtSet, type Artwork, photoArt, sceneForNow, svgArt } from "./art"
 import { disableSound, enableSound, output, soundOn } from "./audio";
 import { DrumKit } from "./drums";
 import { CHORDS, Guitar } from "./guitar";
+import { RecordPlayer } from "./records";
 import { initLightbox } from "../lightbox";
 
 type Rect = [number, number, number, number];
@@ -21,7 +22,7 @@ interface SceneObject {
   label: string;
   hint: string;
   url?: string;
-  play?: "guitar";
+  play?: "guitar" | "records";
   external?: boolean;
   rect: Rect;
   focus?: Rect;
@@ -42,6 +43,7 @@ interface SceneData {
   pads: Pad[];
   depthLayers: Record<string, number>;
   guitar: { nut: [number, number, number]; bridge: [number, number, number]; zone: Rect };
+  records?: { playlist: string; profile: string; platter: [number, number, number, number] };
 }
 
 const MAX_ZOOM = 2.6; // relative to the cover scale
@@ -124,7 +126,7 @@ async function boot(): Promise<void> {
     if (o.play) {
       const b = document.createElement("button");
       b.type = "button";
-      b.addEventListener("click", () => playInstrument(o));
+      b.addEventListener("click", () => (o.play === "records" ? records?.activate() : playInstrument(o)));
       a = b;
     } else {
       const link = document.createElement("a");
@@ -211,6 +213,40 @@ async function boot(): Promise<void> {
   guitarLayer.append(stringSvg, zone);
   stage.append(spotLayer, padLayer, guitarLayer);
 
+  // Record player: docked mini-player; a sheen spins on the record while music plays.
+  let records: RecordPlayer | null = null;
+  if (data.records) {
+    const [cx, cy, rx, ry] = data.records.platter;
+    const spin = document.createElement("div");
+    spin.className = "record-spin";
+    spin.setAttribute("aria-hidden", "true");
+    Object.assign(spin.style, { left: `${cx - rx}px`, top: `${cy - ry}px`, width: `${rx * 2}px`, height: `${ry * 2}px` });
+    spin.style.setProperty("--squash", String(ry / rx));
+    spin.style.setProperty("--depth", String(depth.get("record-player") ?? 0));
+    spin.append(document.createElement("span"));
+    stage.append(spin);
+    records = new RecordPlayer({
+      playlist: data.records.playlist,
+      profile: data.records.profile,
+      onOpenChange: (open) => {
+        // The turntable's label says what the next click does.
+        const spot = hotspots.get("record-player");
+        const o = data.objects.find((x) => x.id === "record-player");
+        if (!spot || !o) return;
+        const label = open ? "Stop music" : o.label;
+        spot.querySelector(".hotspot__label")!.textContent = label;
+        spot.setAttribute("aria-label", `${label} (${o.hint})`);
+      },
+      onPlayingChange: (on) => {
+        stage.classList.toggle("records-playing", on);
+        if (on && !soundOn()) {
+          // Music counts as sound: show the header toggle as on, so "Sound off" stops it.
+          void enableSound().then(() => setSound(true));
+        }
+      },
+    });
+  }
+
   const bar = document.createElement("div");
   bar.className = "instrument-bar";
   bar.setAttribute("role", "group");
@@ -273,6 +309,7 @@ async function boot(): Promise<void> {
   }
 
   header.after(viewport, panel);
+  if (records) panel.after(records.dock);
 
   // ---- Camera ----------------------------------------------------------------------------
   let focused: SceneObject | null = null;
@@ -466,6 +503,7 @@ async function boot(): Promise<void> {
     if (soundOn()) {
       disableSound();
       setSound(false);
+      records?.pause();
     } else {
       await ensureSound();
     }

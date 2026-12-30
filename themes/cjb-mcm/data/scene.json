@@ -25,10 +25,9 @@
     {
       "id": "record-player",
       "layer": "record-player",
-      "label": "Listen on SoundCloud",
-      "hint": "Record player",
-      "url": "https://soundcloud.com/cjbarkbark",
-      "external": true,
+      "label": "Play music",
+      "hint": "Record player, plays CJ’s recordings",
+      "play": "records",
       "rect": [312, 526, 178, 50],
       "depth": 0.4
     },
@@ -92,5 +91,11 @@
     "bridge": [425, 448, 417],
     "zone": [392, 335, 90, 85]
   },
-  "layerOrder": ["room-bg", "shelf", "guitar", "credenza", "record-player", "prints", "drums", "desk", "family-photo", "dog", "foreground"]
+  "layerOrder": ["room-bg", "shelf", "guitar", "credenza", "record-player", "prints", "drums", "desk", "family-photo", "dog", "foreground"],
+  "records": {
+    "_comment": "Record player: SoundCloud playlist for the docked mini-player; platter = spinning-record overlay [cx, cy, rx, ry] in scene units.",
+    "playlist": "https://api.soundcloud.com/playlists/304550669",
+    "profile": "https://soundcloud.com/cjbarkbark",
+    "platter": [384, 540.5, 50, 4.5]
+  }
 }

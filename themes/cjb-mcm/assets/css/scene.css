@@ -264,6 +264,132 @@
   pointer-events: none;
 }
 
+/* ---- Record player ---------------------------------------------------------------------- */
+
+/* A sheen that spins on the record while music plays. The circle is squashed into the record's ellipse. */
+.record-spin {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .6s ease;
+  translate: calc(var(--px, 0) * var(--depth, 0) * var(--pmax-x)) calc(var(--py, 0) * var(--depth, 0) * var(--pmax-y));
+}
+.record-spin span {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+}
+.record-spin span::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0 18%, rgb(255 255 255 / .55) 24%, transparent 30% 68%, rgb(255 255 255 / .4) 74%, transparent 80%);
+  transform: translateY(-50%) scaleY(var(--squash, .1));
+  animation: record-spin 1.8s linear infinite;
+  animation-play-state: paused;
+}
+.records-playing .record-spin { opacity: 1; }
+.records-playing .record-spin span::before { animation-play-state: running; }
+@keyframes record-spin { to { rotate: 360deg; } }
+.records-playing .scene-art__layer[data-layer="record-player"] {
+  filter: brightness(1.06) drop-shadow(0 0 6px rgb(255 231 168 / .6));
+}
+
+/* Docked now-playing bar */
+.records {
+  position: fixed;
+  left: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 18;
+  width: min(26rem, calc(100vw - 3rem));
+  padding: .75rem .9rem .65rem;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--green) 94%, transparent);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 14px 34px -18px rgb(0 0 0 / .7);
+  color: var(--cream);
+  font-family: var(--sans);
+}
+.records[hidden] { display: none; }
+html.has-records .scene-hint { display: none; }
+/* Move up out of the way of the guitar's chord bar. */
+.scene-viewport:has(.instrument-bar:not([hidden])) ~ .records { bottom: 7.5rem; }
+.records__row { display: flex; align-items: center; gap: .75rem; }
+.records__art {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 6px;
+  object-fit: cover;
+  background: var(--green-deep);
+}
+.records__art[hidden] { display: none; }
+.records__info { flex: 1; min-width: 0; }
+.records__song,
+.records__meta {
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.records__song { font-weight: 600; font-size: 1rem; line-height: 1.3; }
+.records__meta { font-size: .8rem; line-height: 1.4; color: color-mix(in srgb, var(--cream) 75%, transparent); }
+.records__credit { color: inherit; }
+.records__credit:hover { color: var(--cream); }
+.records__controls { display: flex; align-items: center; gap: .1rem; }
+.records__btn {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--cream);
+  cursor: pointer;
+}
+.records__btn svg { width: 1.15rem; height: 1.15rem; fill: currentColor; }
+.records__btn:hover { background: color-mix(in srgb, var(--cream) 14%, transparent); }
+.records__toggle { width: 2.6rem; height: 2.6rem; background: var(--green-accent); color: var(--paper); }
+.records__toggle:hover { background: color-mix(in srgb, var(--green-accent) 85%, white); }
+.records__close svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; width: 1rem; height: 1rem; }
+.records__close { align-self: flex-start; width: 1.9rem; height: 1.9rem; margin: -.25rem -.35rem 0 0; color: color-mix(in srgb, var(--cream) 70%, transparent); }
+.records__progress { display: flex; align-items: center; gap: .6rem; margin-top: .55rem; }
+.records__bar {
+  position: relative;
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--cream) 20%, transparent);
+  cursor: pointer;
+}
+.records__bar:focus-visible { outline-offset: 4px; }
+.records__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  border-radius: inherit;
+  background: var(--green-accent);
+}
+.records__clock { font-size: .75rem; font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--cream) 75%, transparent); }
+.records__status { margin: .4rem 0 0; font-size: .8rem; }
+.records__status:empty { display: none; }
+/* SoundCloud's own player: collapsed, revealed only if the browser blocks playback from our controls. */
+.records__frame {
+  height: 0;
+  overflow: hidden;
+  border-radius: 8px;
+  transition: height .3s ease, margin .3s ease;
+}
+.records__frame iframe { display: block; width: 100%; height: 166px; border: 0; }
+.records__frame.is-revealed { height: 166px; margin-top: .6rem; }
+
 /* ---- Panel ---------------------------------------------------------------------------- */
 
 .scene-panel {
@@ -342,6 +468,8 @@
   .scene-panel .wrap { margin-inline: 1.25rem; }
   .scene-hint { display: none; }
   .scene-copyright { display: none; }
+  .records { left: .75rem; right: .75rem; bottom: .75rem; width: auto; }
+  html.has-records .scene-panel__body { padding-bottom: 7rem; }
   .instrument-bar {
     width: calc(100vw - 2rem);
     padding: .75rem;
@@ -352,6 +480,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .record-spin span::before { animation: none; }
   .scene-art,
   .scene-art__layer,
   .scene-stage,

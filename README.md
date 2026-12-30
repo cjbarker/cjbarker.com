@@ -20,6 +20,7 @@ Desktop visitors get an interactive studio scene by default (AUTO); phones, touc
 - Clickable objects, camera framing, drum pads, guitar strings and layer order: `themes/cjb-mcm/data/scene.json` (coordinates in 1600x900 scene units, measured on the photo).
 - Section content opens in a side panel from Hugo's `panel` output format (e.g. `/music/panel.html`).
 - Drum sounds: `static/audio/drums/{kick,snare,tom,floortom,hihat,crash,ride}.mp3` (CC0, see `LICENSE.txt` there). Replace any file with your own recording of the same name; if the folder is removed the kit synthesizes hits instead. Keys: A hi-hat, S snare, D tom, F floor tom, J kick, K crash, L ride.
+- Record player: click it to play CJ's SoundCloud playlist in a docked "now playing" mini-player (click it again to stop and close) (artwork, title, artist, play/pause, previous/next, seek) that keeps playing while you browse sections. The playlist is `records.playlist` in `scene.json`; SoundCloud's widget loads only on first click, and the player credits SoundCloud with a link to each track as their API terms require. The header's Sound off also pauses the music.
 - Guitar: click it to enter guitar mode, then drag across the strings to strum (or keys G, C, D, E for chords and 1–6 for single strings). Sound is synthesized (Karplus-Strong plucked strings), so there are no audio files; string positions are `guitar` in `scene.json`.
 
 ## Analytics
