@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Turn Gemini art into scene layers in one step.
+# Turn Gemini art into scene layers in one step: mask -> full-size PNG layers in
+# design/art/source/layers/<scene>/ (git-ignored) -> WebP for the site in
+# themes/cjb-mcm/assets/scene/art/<scene>/.
 #
 #   tools/art/make_layers.sh day      # needs design/art/source/day.png and day-plate.png
 #   tools/art/make_layers.sh night    # needs night.png and night-plate.png, reuses day-mask.png
@@ -62,4 +64,8 @@ fi
 
 echo "== splitting layers"
 python3 -I $TOOLS/split_layers.py --master "$master" --plate "$plate" --mask "$mask" \
+  --out "$SRC/layers/$scene"
+
+echo "== exporting WebP for the site"
+python3 -I $TOOLS/export_webp.py --src "$SRC/layers/$scene" --master "$master" \
   --out "themes/cjb-mcm/assets/scene/art/$scene"

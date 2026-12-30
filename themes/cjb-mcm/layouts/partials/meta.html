@@ -1,6 +1,9 @@
 {{- $desc := .Description | default .Summary | default site.Params.description | plainify | truncate 160 -}}
 {{- if .IsHome }}{{ $desc = site.Params.description }}{{ end -}}
-{{- $image := .Params.image | default site.Params.ogImage | absURL -}}
+{{- /* Link-preview image: the page's own image, else a crop of the photo scene, else params.ogImage. */ -}}
+{{- $image := site.Params.ogImage | absURL -}}
+{{- with resources.Get "scene/art/day/scene.webp" }}{{ $image = (.Fill "1200x630 Center jpg q85").Permalink }}{{ end -}}
+{{- with .Params.image }}{{ $image = . | absURL }}{{ end -}}
 {{- $type := cond (and .IsPage (eq .Section "blog")) "article" "website" -}}
 
 <meta name="description" content="{{ $desc }}">

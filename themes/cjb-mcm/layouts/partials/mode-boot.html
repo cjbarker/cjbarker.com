@@ -7,7 +7,33 @@
 {{- $scene := resources.Get "scene/scene.svg" | fingerprint -}}
 {{- /* Drum samples are optional: only point the kit at them if static/audio/drums/kick.mp3 exists, else it synthesizes hits. */ -}}
 {{- $samples := cond (fileExists "static/audio/drums/kick.mp3") ("audio/drums/" | relURL) "" -}}
-{{- $jsOpts := dict "minify" true "target" "es2020" "params" (dict "scene" site.Data.scene "svgUrl" $scene.RelPermalink "samples" $samples) -}}
+{{- /* Photo art: per scene (day/night), each layer's box in scene units plus 1x and full-size URLs.
+       Built from assets/scene/art/<scene>/layers.json (tools/art/make_layers.sh). Without it the
+       scene falls back to the placeholder SVG. */ -}}
+{{- $art := dict -}}
+{{- $toScene := div 1600.0 3840.0 -}}
+{{- range $sc := slice "day" "night" -}}
+  {{- with resources.Get (printf "scene/art/%s/layers.json" $sc) -}}
+    {{- $meta := .Content | transform.Unmarshal -}}
+    {{- $layers := slice -}}
+    {{- range $name := site.Data.scene.layerOrder -}}
+      {{- $box := slice 0 0 3840 2160 -}}
+      {{- if ne $name "room-bg" -}}
+        {{- $box = false -}}
+        {{- with index $meta.layers $name }}{{ $box = .box_px }}{{ end -}}
+      {{- end -}}
+      {{- $lo := resources.Get (printf "scene/art/%s/%s@1x.webp" $sc $name) -}}
+      {{- $hi := resources.Get (printf "scene/art/%s/%s.webp" $sc $name) -}}
+      {{- if and $box $lo $hi -}}
+        {{- $rect := slice -}}
+        {{- range $box }}{{ $rect = $rect | append (mul (float .) $toScene) }}{{ end -}}
+        {{- $layers = $layers | append (dict "name" $name "rect" $rect "lo" ($lo | fingerprint).RelPermalink "hi" ($hi | fingerprint).RelPermalink) -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $art = merge $art (dict $sc $layers) -}}
+  {{- end -}}
+{{- end -}}
+{{- $jsOpts := dict "minify" true "target" "es2020" "params" (dict "scene" site.Data.scene "svgUrl" $scene.RelPermalink "samples" $samples "art" $art) -}}
 {{- $js := resources.Get "js/scene/main.ts" | js.Build $jsOpts | fingerprint -}}
 {{- $css := resources.Get "css/scene.css" | minify | fingerprint -}}
 <script>

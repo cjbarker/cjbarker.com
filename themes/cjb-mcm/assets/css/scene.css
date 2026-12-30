@@ -48,9 +48,33 @@
 .scene-stage.no-anim * { transition: none !important; }
 .scene-stage > svg { display: block; }
 
+/* Parallax strength. Photo layers show their cut edges sooner than flat art, so they move less. */
+.scene-stage { --pmax-x: -16px; --pmax-y: -9px; }
+.scene-stage.is-photo { --pmax-x: -6px; --pmax-y: -3px; }
+
+/* Photo layers (assets/scene/art/<day|night>/), crossfaded when day/night switches */
+.scene-art {
+  position: absolute;
+  inset: 0;
+  transition: opacity 1.8s ease;
+}
+.scene-art.is-entering { opacity: 0; }
+.scene-art__layer {
+  position: absolute;
+  display: block;
+  max-width: none;
+  user-select: none;
+  pointer-events: none;
+  transform: translate(calc(var(--px, 0) * var(--depth, 0) * var(--pmax-x)), calc(var(--py, 0) * var(--depth, 0) * var(--pmax-y)));
+  transition: transform .5s ease-out, filter .25s ease;
+}
+.scene-art__layer.is-hot {
+  filter: brightness(1.08) drop-shadow(0 0 8px rgb(255 231 168 / .75));
+}
+
 /* Parallax: groups and hotspots drift by depth with the pointer (vars set on the stage). */
 .scene-stage svg > g {
-  transform: translate(calc(var(--px, 0) * var(--depth, 0) * -16px), calc(var(--py, 0) * var(--depth, 0) * -9px));
+  transform: translate(calc(var(--px, 0) * var(--depth, 0) * var(--pmax-x)), calc(var(--py, 0) * var(--depth, 0) * var(--pmax-y)));
   transition: transform .5s ease-out, filter .25s ease;
 }
 .scene-stage svg > g.is-hot {
@@ -75,7 +99,7 @@
   cursor: pointer;
   pointer-events: auto;
   border-radius: 14px;
-  translate: calc(var(--px, 0) * var(--depth, 0) * -16px) calc(var(--py, 0) * var(--depth, 0) * -9px);
+  translate: calc(var(--px, 0) * var(--depth, 0) * var(--pmax-x)) calc(var(--py, 0) * var(--depth, 0) * var(--pmax-y));
   transition: translate .5s ease-out;
 }
 .hotspot:focus-visible {
@@ -305,6 +329,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .scene-art,
+  .scene-art__layer,
   .scene-stage,
   .scene-stage svg > g,
   .hotspot,

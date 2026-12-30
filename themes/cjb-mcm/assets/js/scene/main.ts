@@ -7,6 +7,7 @@
 
 // @ts-ignore -- provided by Hugo js.Build params
 import * as params from "@params";
+import { type ArtSet, type Artwork, photoArt, sceneForNow, svgArt } from "./art";
 import { disableSound, enableSound, output, soundOn } from "./audio";
 import { DrumKit } from "./drums";
 import { CHORDS, Guitar } from "./guitar";
@@ -44,6 +45,8 @@ interface SceneData {
 }
 
 const MAX_ZOOM = 2.6; // relative to the cover scale
+const HIRES_AT = 1.25; // device px per scene unit above which the full-size photo layers load
+const SCENE_CHECK_MS = 60_000; // how often to check whether day/night should switch
 const SVG_NS = "http://www.w3.org/2000/svg";
 const root = document.documentElement;
 const data = params.scene as SceneData;
@@ -78,7 +81,22 @@ function objectFor(path: string): SceneObject | null {
 }
 
 async function boot(): Promise<void> {
-  const svg = await loadSvg(params.svgUrl);
+  // Parallax depth per layer: objects carry their own, plus walls/furniture in depthLayers.
+  const depth = new Map<string, number>(Object.entries(data.depthLayers));
+  for (const o of data.objects) depth.set(o.layer, o.depth);
+
+  // Photo art when the site has it (day or night by local time), else the placeholder SVG.
+  const art = (params.art ?? {}) as ArtSet;
+  const photos = !!art.day?.length;
+  let sceneName = photos && art[sceneForNow()]?.length ? sceneForNow() : "day";
+  let artwork: Artwork;
+  if (photos) {
+    artwork = photoArt(art[sceneName], depth);
+    // Wait for the images briefly so the room doesn't pop in layer by layer.
+    await Promise.race([artwork.ready(), new Promise((r) => setTimeout(r, 2500))]);
+  } else {
+    artwork = svgArt(await loadSvg(params.svgUrl), W, H, depth);
+  }
   // The boot script may have timed out and switched to static while we were loading.
   if (root.getAttribute("data-mode") !== "hifi") return;
 
@@ -95,24 +113,13 @@ async function boot(): Promise<void> {
   viewport.setAttribute("aria-label", "Interactive studio. Choose an object to open a section.");
 
   const stage = document.createElement("div");
-  stage.className = "scene-stage";
-  svg.removeAttribute("class");
-  svg.setAttribute("aria-hidden", "true");
-  svg.setAttribute("width", String(W));
-  svg.setAttribute("height", String(H));
-  stage.append(svg);
-
-  for (const [id, depth] of Object.entries(data.depthLayers)) {
-    const g = svg.querySelector<SVGGElement>(`#${id}`);
-    g?.style.setProperty("--depth", String(depth));
-  }
+  stage.className = photos ? "scene-stage is-photo" : "scene-stage";
+  stage.append(artwork.el);
 
   const hotspots = new Map<string, HTMLElement>();
   const spotLayer = document.createElement("div");
   spotLayer.className = "scene-hotspots";
   for (const o of data.objects) {
-    const g = svg.querySelector<SVGGElement>(`#${o.layer}`);
-    g?.style.setProperty("--depth", String(o.depth));
     let a: HTMLElement;
     if (o.play) {
       const b = document.createElement("button");
@@ -137,7 +144,8 @@ async function boot(): Promise<void> {
     label.textContent = o.label;
     a.append(label);
     place(a, o.rect);
-    const hot = (on: boolean) => g?.classList.toggle("is-hot", on);
+    // Look the layer up each time: the day/night switch replaces the artwork.
+    const hot = (on: boolean) => artwork.layer(o.layer)?.classList.toggle("is-hot", on);
     a.addEventListener("pointerenter", () => hot(true));
     a.addEventListener("pointerleave", () => hot(false));
     a.addEventListener("focus", () => hot(true));
@@ -265,6 +273,7 @@ async function boot(): Promise<void> {
 
   // ---- Camera ----------------------------------------------------------------------------
   let focused: SceneObject | null = null;
+  let hires = false; // once the full-size layers are in use, keep using them
 
   const camera = () => {
     const vw = window.innerWidth;
@@ -292,6 +301,10 @@ async function boot(): Promise<void> {
     }
     stage.style.transform = `translate(${x}px, ${y}px) scale(${k})`;
     stage.style.setProperty("--k", String(k));
+    if (k * window.devicePixelRatio > HIRES_AT) {
+      hires = true;
+      artwork.upgrade();
+    }
   };
 
   const setFocus = (o: SceneObject | null) => {
@@ -530,6 +543,22 @@ async function boot(): Promise<void> {
       }
     }
   });
+
+  // ---- Day / night ------------------------------------------------------------------------
+  // Recheck the local time each minute; crossfade to the other photo set when it changes.
+  const switchScene = async (to: string) => {
+    if (!photos || to === sceneName || !art[to]?.length) return;
+    sceneName = to;
+    const next = photoArt(art[to], depth, hires);
+    next.el.classList.add("is-entering");
+    artwork.el.after(next.el);
+    await next.ready();
+    const old = artwork;
+    artwork = next;
+    requestAnimationFrame(() => next.el.classList.remove("is-entering"));
+    setTimeout(() => old.el.remove(), 2000);
+  };
+  setInterval(() => void switchScene(sceneForNow()), SCENE_CHECK_MS);
 
   // ---- Initial view ----------------------------------------------------------------------
   stage.classList.add("no-anim");

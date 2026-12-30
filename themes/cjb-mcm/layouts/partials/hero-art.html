@@ -1,0 +1,32 @@
+{{- /* Static home hero: the flattened photo scene (day or night by the visitor's local time), or the
+       placeholder SVG until there is photo art. The inline script sets the image before it loads,
+       so only one version downloads; without JavaScript the day photo shows.
+       (The srcset lists live in data-*-sizes-list: Go templates URL-escape any attribute whose
+       name contains "src", which would break the lists.) */ -}}
+{{- $day := resources.Get "scene/art/day/scene.webp" -}}
+{{- $night := resources.Get "scene/art/night/scene.webp" -}}
+{{- if $day -}}
+  {{- $alt := "A sunlit mid-century home studio: bookshelf, acoustic guitar on the wall, credenza with a turntable, a drum kit on a mustard rug, three framed photographs, a desk with a monitor, and a dog asleep in its bed." -}}
+  {{- $set := dict -}}
+  {{- range $name, $img := dict "day" $day "night" ($night | default $day) -}}
+    {{- $a := $img.Resize "1280x webp q78" -}}
+    {{- $b := $img.Resize "1920x webp q78" -}}
+    {{- $c := $img.Resize "2880x webp q78" -}}
+    {{- $set = merge $set (dict $name (dict "src" $b.RelPermalink "srcset" (printf "%s 1280w, %s 1920w, %s 2880w" $a.RelPermalink $b.RelPermalink $c.RelPermalink) "w" $b.Width "h" $b.Height)) -}}
+  {{- end -}}
+  <img class="hero__photo" id="hero-photo" alt="{{ $alt }}" sizes="100vw" width="{{ $set.day.w }}" height="{{ $set.day.h }}" fetchpriority="high"
+       data-day-src="{{ $set.day.src }}" data-day-sizes-list="{{ $set.day.srcset }}"
+       data-night-src="{{ $set.night.src }}" data-night-sizes-list="{{ $set.night.srcset }}">
+  <script>
+  (function () {
+    var img = document.getElementById("hero-photo"), q = new URLSearchParams(location.search), h = new Date().getHours();
+    var night = q.has("night") || (!q.has("day") && (h >= 19 || h < 6));
+    var v = night ? "night" : "day";
+    img.srcset = img.getAttribute("data-" + v + "-sizes-list");
+    img.src = img.getAttribute("data-" + v + "-src");
+  })();
+  </script>
+  <noscript><img class="hero__photo" alt="{{ $alt }}" src="{{ $set.day.src }}" srcset="{{ $set.day.srcset }}" sizes="100vw" width="{{ $set.day.w }}" height="{{ $set.day.h }}"></noscript>
+{{- else -}}
+  {{ (resources.Get "scene/scene.svg").Content | safeHTML }}
+{{- end -}}
