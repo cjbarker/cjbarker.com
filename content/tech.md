@@ -1,7 +1,7 @@
 +++
 type = "single"
 title = "Tech"
-description = "automate all the things"
+description = "Automate All the Things"
 tags = ["tech", "software", "management", "leadership"]
 +++
 
