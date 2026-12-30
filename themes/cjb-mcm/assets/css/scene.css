@@ -250,6 +250,18 @@
   color: var(--ink-soft);
 }
 
+.scene-copyright {
+  position: absolute;
+  right: 1rem;
+  bottom: .75rem;
+  margin: 0;
+  font: 400 .75rem/1 var(--sans);
+  letter-spacing: .04em;
+  color: rgb(250 243 227 / .7);
+  text-shadow: 0 1px 2px rgb(42 33 28 / .6);
+  pointer-events: none;
+}
+
 /* ---- Panel ---------------------------------------------------------------------------- */
 
 .scene-panel {
@@ -319,6 +331,7 @@
   .scene-panel__close { top: .75rem; right: .75rem; }
   .scene-panel .wrap { margin-inline: 1.25rem; }
   .scene-hint { display: none; }
+  .scene-copyright { display: none; }
   .instrument-bar {
     width: calc(100vw - 2rem);
     padding: .75rem;

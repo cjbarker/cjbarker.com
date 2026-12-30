@@ -241,7 +241,10 @@ async function boot(): Promise<void> {
   const hint = document.createElement("p");
   hint.className = "scene-hint";
   hint.textContent = "Explore the studio: pick an object, or press Tab.";
-  viewport.append(stage, hint, bar);
+  const copyright = document.createElement("p");
+  copyright.className = "scene-copyright";
+  copyright.textContent = `© ${new Date().getFullYear()} CJ Barker`;
+  viewport.append(stage, hint, bar, copyright);
 
   const panel = document.createElement("aside");
   panel.className = "scene-panel";
