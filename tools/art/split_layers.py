@@ -22,7 +22,7 @@ import json
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageFilter
+from PIL import Image, ImageChops, ImageFilter, ImageMath
 
 WIDTH, HEIGHT = 3840, 2160
 SCENE_W, SCENE_H = 1600, 900
@@ -65,6 +65,64 @@ def key_alpha(mask: Image.Image, color: tuple, tolerance: int) -> Image.Image:
     return worst.point(lambda v: 255 if v <= tolerance else 0)
 
 
+DARK_FG = 40  # luma of the thin dark object (hairpin legs) for --dark matting
+DARK_LO, DARK_HI = 0.45, 0.85  # matte ramp: below LO is background (incl. cast shadow), above HI solid
+DARK_ROD_PX = 31  # features thinner than this (full-res px) count as rods; broader dark areas are background
+DARK_MAX_REL_SAT = 0.85  # ...and not strongly coloured relative to brightness (dark red chair in shadow)
+DARK_MAX_SAT = 85  # only fairly unsaturated pixels (max-min channel) are matted: dark legs and warm shaded wall, not the orange chair
+
+
+def dark_matte(layer: Image.Image, plate: Image.Image, mask_alpha: Image.Image, rect: tuple, every: bool = False) -> Image.Image:
+    """Re-matte thin dark rods (hairpin and chair legs) inside rect (full-res px). Each pixel is
+    compared with the local background: a greyscale closing of the photo that erases features
+    thinner than DARK_ROD_PX but keeps broad ones, like cast shadows under the desktop. Alpha is
+    how much darker than that background the pixel is; colour is un-mixed from the background.
+    Pixels outside rect, or saturated ones (e.g. the orange chair), keep their mask alpha, unless
+    `every` (for a strip where only dark objects stand, like the floor under the legs)."""
+    pad = DARK_ROD_PX
+    x0, y0, x1, y1 = rect
+    big = (max(0, x0 - pad), max(0, y0 - pad), min(layer.width, x1 + pad), min(layer.height, y1 + pad))
+    m_big = layer.convert("RGB").crop(big)
+
+    def closing(img: Image.Image) -> Image.Image:
+        k = DARK_ROD_PX | 1
+        return img.filter(ImageFilter.MaxFilter(k)).filter(ImageFilter.MinFilter(k))
+
+    inner = (x0 - big[0], y0 - big[1], x1 - big[0], y1 - big[1])
+    m = m_big.crop(inner)
+    bg = Image.merge("RGB", [closing(c) for c in m_big.split()]).crop(inner).filter(ImageFilter.GaussianBlur(1))
+    ml = m.convert("L").convert("F")
+    bl = bg.convert("L").convert("F")
+    a_raw = ImageMath.eval("(b - m) / (b - fg + 0.001)", b=bl, m=ml, fg=float(DARK_FG))
+    a = ImageMath.eval("min(max((a - lo) / (hi - lo), 0), 1)", a=a_raw, lo=DARK_LO, hi=DARK_HI)
+    a = ImageMath.eval("a * (a > 0.15)", a=a)  # drop faint specks
+    r, g, b = (ch.convert("F") for ch in m.split())
+    sat = ImageMath.eval("max(max(r, g), b) - min(min(r, g), b)", r=r, g=g, b=b)
+    rel = ImageMath.eval("s / (max(max(r, g), b) + 1)", s=sat, r=r, g=g, b=b)
+    near = mask_alpha.crop(rect).filter(ImageFilter.MaxFilter(9)).convert("F")  # only near the object
+    limit = 256.0 if every else float(DARK_MAX_SAT)
+    # Strongly coloured pixels keep their mask, however dark: the shaded side of the red chair
+    # (relative saturation ~0.95) versus the brown legs (<= ~0.7).
+    rel_limit = 2.0 if every else DARK_MAX_REL_SAT
+    # Objects brighter than the empty room (the white power strip, light cables) keep their mask too:
+    # the local-background estimate can't separate them, it takes them for background.
+    pl = plate.crop(rect).convert("L").convert("F")
+    use = ImageMath.eval("(s < t) * (q < rt) * (n > 0) * (m < p + 12)", s=sat, t=limit, q=rel, rt=rel_limit, n=near, m=ml, p=pl)
+    old = mask_alpha.crop(rect).convert("F")
+    new_a = ImageMath.eval("u * a * 255 + (1 - u) * o", u=use, a=a, o=old)
+    # Un-mix colour where partly transparent: fg = (m - (1 - a) * background) / a.
+    out_ch = []
+    for c_m, c_b in zip(m.split(), bg.split()):
+        cm, cb = c_m.convert("F"), c_b.convert("F")
+        un = ImageMath.eval("min(max((cm - (1 - a) * cb) / max(a, 0.3), 0), 255)", cm=cm, cb=cb, a=a)
+        out_ch.append(ImageMath.eval("convert(u * un + (1 - u) * cm, 'L')", u=use, un=un, cm=cm))
+    patch = Image.merge("RGB", out_ch).convert("RGBA")
+    patch.putalpha(ImageMath.eval("convert(v, 'L')", v=new_a))
+    out = layer.copy()
+    out.paste(patch, (x0, y0))
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--master", required=True, type=Path)
@@ -73,6 +131,7 @@ def main() -> int:
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--tolerance", type=int, default=60, help="per-channel color tolerance for mask keys (default 60)")
     ap.add_argument("--feather", type=float, default=1.5, help="edge softening radius in px (default 1.5, 0 = hard)")
+    ap.add_argument("--dark", action="append", default=[], metavar="LAYER:X,Y,W,H[:all]", help="soft-matte thin dark unsaturated parts of LAYER inside this box (scene units), e.g. hairpin legs; ':all' also re-mattes saturated pixels (floor strips); repeatable")
     args = ap.parse_args()
 
     master = fit(Image.open(args.master).convert("RGB"), Image.LANCZOS)
@@ -100,6 +159,15 @@ def main() -> int:
         box = (max(0, box[0] - pad), max(0, box[1] - pad), min(WIDTH, box[2] + pad), min(HEIGHT, box[3] + pad))
         layer = master.convert("RGBA")
         layer.putalpha(alpha)
+        for spec in args.dark:
+            lname, _, rb = spec.partition(":")
+            if lname != name:
+                continue
+            rb, _, flag = rb.partition(":")
+            x, y, w, h = (float(v) for v in rb.split(","))
+            rect = (round(x / sx), round(y / sy), round((x + w) / sx), round((y + h) / sy))
+            layer = dark_matte(layer, plate, alpha, rect, every=flag == "all")
+            print(f"  {name}: soft-matted dark parts in {rb}")
         layer.crop(box).save(args.out / f"{name}.png", optimize=True)
         x0, y0, x1, y1 = box
         report["layers"][name] = {

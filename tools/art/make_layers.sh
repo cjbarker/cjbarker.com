@@ -63,8 +63,13 @@ else
 fi
 
 echo "== splitting layers"
+# Optional per-project split settings, one option per line (e.g. --dark desk:1080,600,420,195).
+split_opts=()
+if [[ -f $TOOLS/split-options.txt ]]; then
+  while read -r line; do [[ -n $line && $line != \#* ]] && split_opts+=($line); done < "$TOOLS/split-options.txt"
+fi
 python3 -I $TOOLS/split_layers.py --master "$master" --plate "$plate" --mask "$mask" \
-  --out "$SRC/layers/$scene"
+  --out "$SRC/layers/$scene" "${split_opts[@]}"
 
 echo "== exporting WebP for the site"
 python3 -I $TOOLS/export_webp.py --src "$SRC/layers/$scene" --master "$master" \

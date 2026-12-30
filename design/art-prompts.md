@@ -187,15 +187,24 @@ and leaves the rest alone.
 
 ## Step 2: Clean plate (edit the final `day.png`)
 
-> Edit this image: remove the bookshelf, guitar, credenza, record player, vase, drum kit and rug,
-> framed prints, desk, monitor, photo frame, chair, floor lamp, dog and dog bed, and the potted plant.
-> Leave only the empty room: walls, window with the sunset view, wooden floor and baseboard. Keep the
-> photo's lighting, sun patch on the floor, colors, film grain, perspective and camera exactly the
-> same. Fill the areas behind the removed objects with realistic wall and floor, continuing the
-> wood grain and baseboard naturally. Photorealistic.
+> Edit this image: remove the bookshelf, the plant on top of it, the guitar, credenza, turntable,
+> vase, drum kit, drum stool and rug, the three framed prints, desk, monitor, keyboard, mouse, router
+> and cables, photo frame, chair, floor lamp, dog and dog bed, and the snake plant. Leave only the
+> empty room: walls, window with the sunset view, wooden floor and baseboard. Do not redraw anything
+> that stays: keep the baseboard exactly as it is (same color, height, profile and position, a thin
+> white baseboard, not wood or a taller molding), and keep the walls, window, window frame, sunset
+> view and floorboards unchanged. Keep all of the lighting exactly as in the original: the sunlight
+> and sun patch on the floor, the warm lamp glow on the wall and floor where the lamp was (even
+> though the lamp is removed), the monitor's glow on the wall, and every shadow and highlight on the
+> walls and floor.
+> Keep the colors, film grain, perspective and camera exactly the same. Only fill in the areas that
+> were hidden behind removed objects, continuing the wall, baseboard and wood grain seamlessly.
+> Photorealistic.
 
-Check that the window, wall and floor line up with `day.png` (toggle between them). Small
-differences are fine; the layers cover them.
+Check by flipping between it and `day.png`: the window, baseboard and floor line must not move, the
+baseboard must look the same (Gemini sometimes turns a white baseboard into a wooden one), and the
+wall and floor colors should match wherever there was no object. If the baseboard changed anyway,
+fix it with `tools/art/patch_band.py` (see "Baseboard redrawn in the empty room" below).
 
 ## Step 3: Build the mask and layers (scripted)
 
@@ -227,6 +236,32 @@ the walls, window and floor untinted. If something is off:
 | Parts of an object missing (often where it matches the wall color) | Lower it: `--threshold 20`. Or use a Gemini label map (below). |
 | Part of one object tinted as its neighbor | Gemini moved it far from the layout. Use a Gemini label map (below), or widen the zones: `--margin 0.06`. |
 | A small stray bit | Usually invisible once layered. Ignore it, or touch up `day-mask.png` by hand in any editor (key colors below) and rerun without `--remask`. |
+
+### Baseboard (or other long horizontal feature) redrawn in the empty room
+
+Gemini sometimes redraws the baseboard when it empties the room, for example a thin white one comes back
+as a tall wooden one. Where legs and stands meet the floor, the cutouts then show the scene's baseboard
+next to the plate's. Rebuild that strip of the plate from the scene (it repeats the nearest clear
+stretch behind objects), then rerun the split:
+
+```bash
+python3 tools/art/patch_band.py --master design/art/source/day.png \
+  --plate design/art/source/day-plate.png --mask design/art/source/day-mask.png \
+  --band 714,745 --out design/art/source/day-plate.png
+tools/art/make_layers.sh day
+```
+
+`--band` is the strip's top and bottom in scene units (1600x900); widen it until it covers both
+versions of the baseboard. Run it again after re-copying a plate from Downloads.
+
+### Thin dark parts (hairpin and chair legs)
+
+Very thin objects can't be cut out cleanly with a hard edge: their cutout carries a sliver of wall or
+of the desk's shadow, which shows as a dark halo when the layers shift. `tools/art/split-options.txt`
+lists boxes (scene units) where `split_layers.py` instead soft-mattes dark, unsaturated pixels against
+the local background, so legs keep their exact shape and the shadow stays on the wall. A box marked
+`:all` also covers coloured pixels, for a floor strip where only dark legs stand. `make_layers.sh`
+applies the file to both scenes. Add a line if another object needs it, for example a lamp pole.
 
 ### Gemini label map (recommended for photographic art)
 
@@ -272,12 +307,15 @@ The site shows the night version from evening to early morning in the visitor's 
 
 **5a. Night image.** Attach your **final** `day.png` (after any kit and dog edits):
 
-> Edit this image: the same room at night. Keep every object, position and the camera exactly the
-> same. Outside the window: deep blue night sky, a crescent moon and a few stars, dark hills. Inside:
-> the brass arc lamp is on and casts a warm pool of light over the desk; the monitor glows teal; a
-> second warm glow from the record player area; the rest of the room in soft blue shadow. Keep
-> it a realistic photograph with the same lens, perspective and sharpness; natural night exposure,
-> not too dark.
+> Edit this image: the same room at night. Change only the light and the view outside the window;
+> do not redraw anything else. Keep every object, its shape, position and size, and the camera
+> exactly the same. Keep the architecture unchanged: the same thin white baseboard (same color,
+> height, profile and position, not wood), the same walls, window and window frame, and the same
+> floorboards. Outside the window: deep blue night sky, a moon and a few stars, dark hills. Inside:
+> the brass arc lamp is on and casts a warm pool of light on the wall and floor around the desk; the
+> monitor glows; a soft warm glow near the record player; the rest of the room in soft, dim shadow.
+> Keep it a realistic photograph with the same lens, perspective and sharpness; natural night
+> exposure, not too dark.
 
 Save it as `design/art/source/night.png`.
 
@@ -293,12 +331,21 @@ strings and clickable areas in the wrong places at night.
 
 **5b. Night empty room.** Attach `night.png`:
 
-> Edit this image: remove the bookshelf, guitar, credenza, record player, vase, drum kit and rug,
-> framed prints, desk, monitor, photo frame, chair, floor lamp, dog and dog bed, and the potted plant.
-> Leave only the empty room at night: walls, window with the night sky, wooden floor and baseboard.
-> Keep the night lighting, the warm lamp glow on the wall where the lamp was, the colors, film grain,
-> perspective and camera exactly the same. Fill the areas behind the removed objects with realistic
-> wall and floor, continuing the wood grain and baseboard naturally. Photorealistic.
+> Edit this image: remove the bookshelf, the plant on top of it, the guitar, credenza, turntable,
+> vase, drum kit, drum stool and rug, the three framed prints, desk, monitor, keyboard, mouse, router
+> and cables, photo frame, chair, floor lamp, dog and dog bed, and the snake plant. Leave only the
+> empty room at night: walls, window with the night sky and moon, wooden floor and baseboard. Do not
+> redraw anything that stays: keep the baseboard exactly as it is (same color, height, profile and
+> position, a thin white baseboard, not wood or a taller molding), and keep the walls, window, window
+> frame, night sky and floorboards unchanged. Keep all of the night lighting exactly as in the
+> original: the warm lamp glow on the wall and floor where the lamp was (even though the lamp is
+> removed), the monitor's and record player's glow on the wall, and every shadow on the walls and
+> floor. Keep the colors, film grain, perspective and camera exactly the same. Only fill in the areas
+> that were hidden behind removed objects, continuing the wall, baseboard and wood grain seamlessly.
+> Photorealistic.
+
+Check it the same way as the day empty room: the baseboard, window and floor line must match
+`night.png`, and so must the glow on the wall.
 
 Save it as `design/art/source/night-plate.png`.
 

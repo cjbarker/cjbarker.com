@@ -1,0 +1,5 @@
+# Options for split_layers.py, one per line, used by make_layers.sh for every scene.
+# Soft-matte the thin dark hairpin legs (and chair legs) under the desktop against the wall...
+--dark desk:1075,588,420,160
+# ...and on the floor strip, where only dark legs and cables stand (drops the legs' floor reflections).
+--dark desk:1075,748,420,60:all
